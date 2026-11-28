@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "**.byeauto.com.br",
       },
+      {
+        protocol: "https",
+        hostname: "**.revintz.com.br",
+      },
     ],
   },
 };

@@ -4,7 +4,8 @@ import { resolveSlugByCustomDomain } from "@/lib/customDomain";
 import { defaultSlug, deriveSlugFromHost } from "@/lib/tenant";
 
 /**
- * Multi-tenant por Host: subdomínio {slug}.byeauto.com.br (ou
+ * Multi-tenant por Host: subdomínio {slug}.byeauto.com.br ou
+ * {slug}.revintz.com.br (ou
  * {slug}.localhost:3001 em dev) e domínio próprio do lojista
  * (ex: minhaloja.com.br, resolvido via API com cache). O slug resolvido é
  * propagado para server components e route handlers via `x-branch-slug`.
