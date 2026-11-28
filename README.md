@@ -1,7 +1,7 @@
 # Showroom — vitrine pública (Next.js)
 
 Vitrine pública multi-tenant do CarStock: cada loja tem um subdomínio
-`{slug}.byeauto.com.br`. SSR/ISR com **Next.js 15 (App Router)** para SEO,
+`{slug}.revintz.com.br` (e `{slug}.byeauto.com.br` durante a migração). SSR/ISR com **Next.js 15 (App Router)** para SEO,
 integrada à API real do backend Spring.
 
 ### Telas / rotas
@@ -29,7 +29,8 @@ integrada à API real do backend Spring.
 
 ## Multi-tenant
 
-- `middleware.ts` extrai o slug do Host (`{slug}.{ROOT_DOMAIN}` ou
+- `middleware.ts` extrai o slug do Host (`{slug}.{ROOT_DOMAIN}`, com
+  `NEXT_PUBLIC_SHOWROOM_ROOT_DOMAIN` em CSV, ou
   `{slug}.localhost:3001` em dev; `www/api/app/site` são reservados) e propaga
   via header `x-branch-slug`.
 - Sem subdomínio, usa `DEFAULT_BRANCH_SLUG` (dev: `carstock-sp`).
