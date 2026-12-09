@@ -57,7 +57,6 @@ export interface VehicleDetail extends Omit<VehicleSummary, "coverImage"> {
   images: string[];
 }
 
-/** Configuração pública da vitrine de uma loja. */
 export type ShowroomTemplate = "PADRAO" | "NOITE" | "GALERIA" | "LOJA";
 
 export type ShowroomDifferential =
@@ -68,6 +67,7 @@ export type ShowroomDifferential =
   | "ENTREGA"
   | "DOCUMENTACAO";
 
+/** Configuração pública da vitrine de uma loja. */
 export interface Storefront {
   tradeName: string;
   logoUrl: string | null;

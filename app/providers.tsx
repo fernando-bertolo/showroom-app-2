@@ -13,6 +13,5 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <ContactProvider>{children}</ContactProvider>
       </FavoritesProvider>
     </ToastProvider>
-
   );
 }
