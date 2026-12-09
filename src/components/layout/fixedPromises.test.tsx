@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { HomeHero } from "@/components/landing/Carousel";
+import { FinancingForm } from "@/components/financing/FinancingForm";
 import { Footer } from "@/components/layout/Footer";
 import { SellCarForm } from "@/components/sell/SellCarForm";
 import { Hero } from "@/components/vehicle/Hero";
@@ -26,6 +27,7 @@ const PROMISES = [
   "à vista",
   "24h",
   "melhores condições",
+  "sem compromisso",
 ];
 
 function expectNoPromise(html: string) {
@@ -62,6 +64,15 @@ describe("textos fixos sem promessas", () => {
         </FavoritesProvider>,
       ),
     );
+  });
+
+  it("formulário de financiamento (etapa da ficha)", () => {
+    expectNoPromise(
+      renderToStaticMarkup(<FinancingForm whatsapp={null} vehicles={[makeVehicle(1)]} />),
+    );
+    expect(
+      renderToStaticMarkup(<FinancingForm whatsapp={null} vehicles={[]} />).toLowerCase(),
+    ).not.toContain("sem compromisso");
   });
 
   it("página de venda", () => {

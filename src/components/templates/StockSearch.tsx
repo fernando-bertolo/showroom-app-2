@@ -6,6 +6,8 @@ import { Search } from "lucide-react";
 
 import { Button } from "@/design-system/primitives/button";
 
+import { emptyFields, modelsFor } from "./stockSearchLogic";
+
 import type { VehicleFacets } from "@/types/vehicle";
 
 const SELECT_CLASS =
@@ -18,16 +20,15 @@ export function StockSearch({ facets }: { facets: VehicleFacets | null }) {
 
   const brands = facets?.brands ?? [];
   const years = facets?.years ?? [];
-  const models = brand
-    ? (brands.find((b) => b.name === brand)?.models ?? [])
-    : [...new Set(brands.flatMap((b) => b.models))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const models = modelsFor(facets, brand);
 
   // Campos vazios não vão na URL: desabilita só durante o envio.
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    const empty = Array.from(e.currentTarget.elements).filter(
-      (el): el is HTMLSelectElement =>
-        el instanceof HTMLSelectElement && el.name !== "" && el.value === "",
+    const selects = Array.from(e.currentTarget.elements).filter(
+      (el): el is HTMLSelectElement => el instanceof HTMLSelectElement && el.name !== "",
     );
+    const names = emptyFields(Object.fromEntries(selects.map((el) => [el.name, el.value])));
+    const empty = selects.filter((el) => names.includes(el.name));
     empty.forEach((el) => (el.disabled = true));
     window.setTimeout(() => empty.forEach((el) => (el.disabled = false)), 0);
   };
