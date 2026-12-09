@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSlug, getStorefront } from "@/lib/api";
-import { dealerJsonLd, parseAddressPlace, placeLabel } from "@/lib/seo";
+import { dealerJsonLd, placeLabel, storefrontPlace } from "@/lib/seo";
 import { getSiteOrigin } from "@/lib/site";
 import { buildSkinCss } from "@/lib/skin";
 
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: "Vitrine não encontrada" };
   }
   // Cidade no título e na descrição: é o que casa com "loja de carros em <cidade>".
-  const where = placeLabel(parseAddressPlace(storefront.address));
+  const where = placeLabel(storefrontPlace(storefront));
   return {
     // Base das URLs relativas (canônico de cada página, imagens de compartilhamento).
     metadataBase: new URL(await getSiteOrigin()),

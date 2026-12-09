@@ -24,7 +24,7 @@ import { Card } from "@/design-system/primitives/card";
 import { getSlug, getStorefront, getVehicle } from "@/lib/api";
 import { formatCurrencyBRL, formatKm } from "@/lib/format";
 import { colorLabel, fuelLabel, transmissionLabel } from "@/lib/labels";
-import { parseAddressPlace, vehicleJsonLd, type AddressPlace } from "@/lib/seo";
+import { storefrontPlace, vehicleJsonLd, type AddressPlace } from "@/lib/seo";
 import { getSiteOrigin } from "@/lib/site";
 
 import type { VehicleDetail, VehicleSummary } from "@/types/vehicle";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!vehicle) return { title: "Veículo não encontrado" };
 
   const tradeName = storefront?.tradeName ?? "";
-  const place = parseAddressPlace(storefront?.address);
+  const place = storefrontPlace(storefront);
   const description = vehicleDescription(vehicle, tradeName, place);
   const firstImage = vehicle.images[0];
   // "Civic EXL 2021/2022 em Piracicaba": ano e cidade entram na busca de quem procura o carro.
@@ -155,7 +155,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
   const description = vehicleDescription(
     vehicle,
     storefront?.tradeName ?? "",
-    parseAddressPlace(storefront?.address),
+    storefrontPlace(storefront),
   );
 
   return (

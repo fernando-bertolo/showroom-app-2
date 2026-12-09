@@ -18,7 +18,7 @@ import {
   type VehicleSort,
 } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
-import { parseAddressPlace, placeLabel } from "@/lib/seo";
+import { placeLabel, storefrontPlace } from "@/lib/seo";
 
 /**
  * Canônico: /estoque, ou /estoque?page=N nas páginas seguintes. Filtros e
@@ -31,7 +31,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const slug = await getSlug();
   const [sp, storefront] = await Promise.all([searchParams, getStorefront(slug)]);
-  const where = placeLabel(parseAddressPlace(storefront?.address));
+  const where = placeLabel(storefrontPlace(storefront));
   const filtered = ["brand", "model", "minYear", "maxYear", "maxKm", "sort"].some((k) =>
     first(sp[k]),
   );

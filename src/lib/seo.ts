@@ -1,5 +1,5 @@
 /**
- * SEO local da vitrine: cidade a partir do endereço da loja e dados
+ * SEO local da vitrine: cidade a partir do cadastro da loja e dados
  * estruturados (schema.org) da loja e dos veículos. Funções puras, sem
  * acesso a request/API.
  */
@@ -60,6 +60,37 @@ export function parseAddressPlace(address: string | null | undefined): AddressPl
   return { street, city, uf: tail[2], postalCode };
 }
 
+/**
+ * Cidade, UF e CEP da loja: do cadastro (API) quando houver; senão, extraídos
+ * do texto livre da vitrine (API antiga ou loja sem endereço cadastrado).
+ */
+export function storefrontPlace(storefront: Storefront | null | undefined): AddressPlace | null {
+  if (!storefront) return null;
+  const city = storefront.city?.trim();
+  const uf = storefront.state?.trim().toUpperCase();
+  if (city && uf && UFS.has(uf)) {
+    return {
+      street: storefront.streetAddress?.trim() ?? "",
+      city,
+      uf,
+      postalCode: storefront.zipcode ?? null,
+    };
+  }
+  return parseAddressPlace(storefront.address);
+}
+
+/**
+ * Endereço para exibir e para o mapa: o texto livre da vitrine, se o lojista
+ * preencheu; senão o do cadastro ("Rua das Flores, 100 - Centro, São Paulo - SP").
+ */
+export function storefrontAddressText(storefront: Storefront | null | undefined): string | null {
+  const typed = storefront?.address?.trim();
+  if (typed) return typed;
+  const place = storefrontPlace(storefront);
+  if (!place) return null;
+  return [place.street, placeLabel(place)].filter(Boolean).join(", ");
+}
+
 /** "Piracicaba - SP" ou null. */
 export function placeLabel(place: AddressPlace | null): string | null {
   return place ? `${place.city} - ${place.uf}` : null;
@@ -80,7 +111,7 @@ export function dealerId(origin: string): string {
 
 /** Revenda (AutoDealer): nome, endereço, telefone, redes. */
 export function dealerJsonLd(storefront: Storefront, origin: string): Record<string, unknown> {
-  const place = parseAddressPlace(storefront.address);
+  const place = storefrontPlace(storefront);
   const address = place
     ? {
         "@type": "PostalAddress",
