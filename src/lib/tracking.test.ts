@@ -15,21 +15,37 @@ const HOST = "loja.revintz.com.br";
 
 describe("classifySource", () => {
   it("?origem válido ganha do referrer", () => {
-    expect(classifySource("?origem=instagram", "https://www.google.com/", HOST)).toBe("INSTAGRAM");
+    expect(
+      classifySource("?origem=instagram", "https://www.google.com/", HOST),
+    ).toBe("INSTAGRAM");
     expect(classifySource("?origem=whatsapp", "", HOST)).toBe("WHATSAPP");
   });
   it("?origem desconhecido cai no referrer", () => {
-    expect(classifySource("?origem=xyz", "https://l.instagram.com/x", HOST)).toBe("INSTAGRAM");
+    expect(
+      classifySource("?origem=xyz", "https://l.instagram.com/x", HOST),
+    ).toBe("INSTAGRAM");
   });
   it("classifica pelo referrer", () => {
-    expect(classifySource("", "https://l.instagram.com/", HOST)).toBe("INSTAGRAM");
-    expect(classifySource("", "https://m.facebook.com/", HOST)).toBe("FACEBOOK");
-    expect(classifySource("", "https://lm.facebook.com/", HOST)).toBe("FACEBOOK");
-    expect(classifySource("", "https://www.google.com.br/", HOST)).toBe("GOOGLE");
-    expect(classifySource("", "https://outro.com.br/", HOST)).toBe("OTHER_SITE");
+    expect(classifySource("", "https://l.instagram.com/", HOST)).toBe(
+      "INSTAGRAM",
+    );
+    expect(classifySource("", "https://m.facebook.com/", HOST)).toBe(
+      "FACEBOOK",
+    );
+    expect(classifySource("", "https://lm.facebook.com/", HOST)).toBe(
+      "FACEBOOK",
+    );
+    expect(classifySource("", "https://www.google.com.br/", HOST)).toBe(
+      "GOOGLE",
+    );
+    expect(classifySource("", "https://outro.com.br/", HOST)).toBe(
+      "OTHER_SITE",
+    );
   });
   it("referrer do próprio host ou vazio é DIRECT", () => {
-    expect(classifySource("", `https://${HOST}/veiculo/x`, HOST)).toBe("DIRECT");
+    expect(classifySource("", `https://${HOST}/veiculo/x`, HOST)).toBe(
+      "DIRECT",
+    );
     expect(classifySource("", "", HOST)).toBe("DIRECT");
   });
 });
@@ -65,7 +81,9 @@ function stubBrowser(opts: {
     }),
   });
   const sendBeacon = vi.fn(() => true);
-  const fetchMock = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+  const fetchMock = vi.fn(() =>
+    Promise.resolve(new Response(null, { status: 204 })),
+  );
   vi.stubGlobal("sessionStorage", store(opts.origem));
   vi.stubGlobal("localStorage", store(opts.equipe));
   vi.stubGlobal("navigator", opts.beacon === false ? {} : { sendBeacon });
@@ -94,7 +112,10 @@ describe("sendEvent", () => {
     const a = stubBrowser({ beacon: false });
     sendEvent("VISIT");
     expect(a.fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = a.fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = a.fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
     expect(url).toBe("/api/events");
     expect(init.keepalive).toBe(true);
     expect(init.method).toBe("POST");
@@ -143,7 +164,10 @@ describe("initSession", () => {
     const local = fakeStorage();
     initSession("?origem=instagram", "", HOST, { session, local });
     expect(session.getItem(ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
-    initSession("?origem=facebook", "https://google.com/", HOST, { session, local });
+    initSession("?origem=facebook", "https://google.com/", HOST, {
+      session,
+      local,
+    });
     expect(session.getItem(ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
   });
 
@@ -164,7 +188,9 @@ describe("initSession", () => {
 
   it("devolve a busca sem origem/equipe, mantendo o resto", () => {
     const s = { session: fakeStorage(), local: fakeStorage() };
-    expect(initSession("?origem=google&equipe=1&marca=fiat", "", HOST, s)).toBe("?marca=fiat");
+    expect(initSession("?origem=google&equipe=1&marca=fiat", "", HOST, s)).toBe(
+      "?marca=fiat",
+    );
     expect(initSession("?origem=google", "", HOST, s)).toBe("");
     expect(initSession("?marca=fiat", "", HOST, s)).toBe("?marca=fiat");
   });
@@ -181,23 +207,94 @@ describe("initSession", () => {
         throw new Error("x");
       },
     };
-    expect(() => initSession("?equipe=1", "", HOST, { session: boom, local: boom })).not.toThrow();
+    expect(() =>
+      initSession("?equipe=1", "", HOST, { session: boom, local: boom }),
+    ).not.toThrow();
   });
 });
 
 describe("contactEventFor", () => {
   it("wa.me vira CONTACT_WHATSAPP e tel: vira CONTACT_PHONE", () => {
-    expect(contactEventFor("https://wa.me/5511999999999?text=oi", "/estoque")).toBe(
-      "CONTACT_WHATSAPP",
+    expect(
+      contactEventFor("https://wa.me/5511999999999?text=oi", "/estoque"),
+    ).toBe("CONTACT_WHATSAPP");
+    expect(contactEventFor("tel:+5511999999999", "/veiculo/abc")).toBe(
+      "CONTACT_PHONE",
     );
-    expect(contactEventFor("tel:+5511999999999", "/veiculo/abc")).toBe("CONTACT_PHONE");
   });
 
   it("outros links e /vender não contam", () => {
     expect(contactEventFor("/estoque", "/")).toBeNull();
     expect(contactEventFor("https://example.com", "/")).toBeNull();
     expect(contactEventFor(null, "/")).toBeNull();
-    expect(contactEventFor("https://wa.me/5511999999999", "/vender")).toBeNull();
+    expect(
+      contactEventFor("https://wa.me/5511999999999", "/vender"),
+    ).toBeNull();
     expect(contactEventFor("tel:+5511999999999", "/vender")).toBeNull();
+  });
+});
+
+describe("ensureSession (ordem de montagem)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  function stubPage(search: string) {
+    const mem = (init: Record<string, string> = {}) => {
+      const d = new Map(Object.entries(init));
+      return {
+        getItem: (k: string) => d.get(k) ?? null,
+        setItem: (k: string, v: string) => void d.set(k, v),
+        removeItem: (k: string) => void d.delete(k),
+      };
+    };
+    const sendBeacon = vi.fn(() => true);
+    const replaceState = vi.fn();
+    vi.stubGlobal("sessionStorage", mem());
+    vi.stubGlobal("localStorage", mem());
+    vi.stubGlobal("navigator", { sendBeacon });
+    vi.stubGlobal("document", { referrer: "" });
+    vi.stubGlobal("history", { state: null, replaceState });
+    vi.stubGlobal("location", {
+      search,
+      host: HOST,
+      pathname: "/veiculo/abc",
+      hash: "#x",
+    });
+    return { sendBeacon, replaceState };
+  }
+
+  it("?equipe=1: o primeiro VEHICLE_VIEW não envia nada", async () => {
+    const { sendBeacon, replaceState } = stubPage("?equipe=1&a=1");
+    const mod = await import("./tracking");
+    mod.sendEvent("VEHICLE_VIEW", { vehiclePublicId: "abc" });
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/veiculo/abc?a=1#x");
+  });
+
+  it("?origem=instagram: o primeiro evento já leva INSTAGRAM", async () => {
+    const { sendBeacon } = stubPage("?origem=instagram");
+    const mod = await import("./tracking");
+    mod.sendEvent("VEHICLE_VIEW", { vehiclePublicId: "abc" });
+    const [, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
+    expect(JSON.parse(await blob.text())).toMatchObject({
+      type: "VEHICLE_VIEW",
+      source: "INSTAGRAM",
+    });
+  });
+
+  it("chamar duas vezes não sobrescreve a origem", async () => {
+    stubPage("?origem=instagram");
+    const mod = await import("./tracking");
+    mod.ensureSession();
+    vi.stubGlobal("location", {
+      search: "?origem=google",
+      host: HOST,
+      pathname: "/",
+      hash: "",
+    });
+    mod.ensureSession();
+    expect(sessionStorage.getItem(mod.ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
   });
 });

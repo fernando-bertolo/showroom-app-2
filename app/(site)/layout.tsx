@@ -27,12 +27,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const slug = await getSlug();
   const storefront = await getStorefront(slug);
   if (!storefront) notFound();
 
-  const skinCss = buildSkinCss(storefront.primaryColor, storefront.secondaryColor);
+  const skinCss = buildSkinCss(
+    storefront.primaryColor,
+    storefront.secondaryColor,
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -42,9 +49,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         logoUrl={storefront.logoUrl}
         phone={storefront.phone}
       />
+      {/* Antes dos filhos: o init da sessão não pode vir depois do VEHICLE_VIEW da ficha. */}
+      <Tracker />
       <div className="flex-1">{children}</div>
       <Footer storefront={storefront} />
-      <Tracker />
       <ContactDrawer whatsapp={storefront.whatsapp} phone={storefront.phone} />
     </div>
   );

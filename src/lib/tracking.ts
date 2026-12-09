@@ -11,12 +11,7 @@ export type TrackEventType =
   | "CONTACT_FORM";
 
 export type TrackSource =
-  | "INSTAGRAM"
-  | "FACEBOOK"
-  | "WHATSAPP"
-  | "GOOGLE"
-  | "OTHER_SITE"
-  | "DIRECT";
+  "INSTAGRAM" | "FACEBOOK" | "WHATSAPP" | "GOOGLE" | "OTHER_SITE" | "DIRECT";
 
 export const TRACK_EVENT_TYPES: readonly TrackEventType[] = [
   "VISIT",
@@ -58,7 +53,11 @@ function hostMatches(host: string, domain: string): boolean {
 }
 
 /** Origem da visita: `?origem=` válido ganha; senão o referrer; senão DIRECT. */
-export function classifySource(search: string, referrer: string, ownHost: string): TrackSource {
+export function classifySource(
+  search: string,
+  referrer: string,
+  ownHost: string,
+): TrackSource {
   const param = new URLSearchParams(search).get("origem")?.trim().toLowerCase();
   if (param && PARAM_SOURCES[param]) return PARAM_SOURCES[param];
 
@@ -70,8 +69,10 @@ export function classifySource(search: string, referrer: string, ownHost: string
   if (own && host === own) return "DIRECT";
 
   if (hostMatches(host, "instagram.com")) return "INSTAGRAM";
-  if (hostMatches(host, "facebook.com") || hostMatches(host, "fb.com")) return "FACEBOOK";
-  if (hostMatches(host, "whatsapp.com") || hostMatches(host, "wa.me")) return "WHATSAPP";
+  if (hostMatches(host, "facebook.com") || hostMatches(host, "fb.com"))
+    return "FACEBOOK";
+  if (hostMatches(host, "whatsapp.com") || hostMatches(host, "wa.me"))
+    return "WHATSAPP";
   if (/(^|\.)google\.[a-z.]+$/.test(host)) return "GOOGLE";
   return "OTHER_SITE";
 }
@@ -89,32 +90,85 @@ export function staffFlagFromSearch(search: string): "on" | "off" | null {
   return null;
 }
 
-function readStorage(kind: "sessionStorage" | "localStorage", key: string): string | null {
+function readStorage(
+  kind: "sessionStorage" | "localStorage",
+  key: string,
+): string | null {
   try {
-    const storage = (globalThis as Record<string, unknown>)[kind] as Storage | undefined;
+    const storage = (globalThis as Record<string, unknown>)[kind] as
+      Storage | undefined;
     return storage?.getItem(key) ?? null;
   } catch {
     return null;
   }
 }
 
-/** Envia o evento sem bloquear a página. Pula equipe; nunca lança. */
-export function sendEvent(type: TrackEventType, opts?: { vehiclePublicId?: string }): void {
+let sessionReady = false;
+
+/**
+ * Roda `initSession` com o ambiente real no máximo uma vez por carga de página
+ * e limpa `?origem`/`?equipe` da URL. Independe da ordem de montagem dos
+ * componentes (efeitos de filhos rodam antes dos do layout). SSR-safe, não lança.
+ */
+export function ensureSession(): void {
+  if (sessionReady) return;
   try {
+    const g = globalThis as {
+      location?: Location;
+      document?: Document;
+      history?: History;
+      sessionStorage?: Storage;
+      localStorage?: Storage;
+    };
+    if (!g.location || !g.sessionStorage || !g.localStorage) return;
+    sessionReady = true;
+    const cleaned = initSession(
+      g.location.search,
+      g.document?.referrer ?? "",
+      g.location.host,
+      {
+        session: g.sessionStorage,
+        local: g.localStorage,
+      },
+    );
+    if (cleaned !== g.location.search) {
+      g.history?.replaceState(
+        g.history.state,
+        "",
+        `${g.location.pathname}${cleaned}${g.location.hash}`,
+      );
+    }
+  } catch {
+    // medição nunca quebra a página
+  }
+}
+
+/** Envia o evento sem bloquear a página. Pula equipe; nunca lança. */
+export function sendEvent(
+  type: TrackEventType,
+  opts?: { vehiclePublicId?: string },
+): void {
+  try {
+    ensureSession();
     if (readStorage("localStorage", STAFF_STORAGE_KEY) === "1") return;
 
     const stored = readStorage("sessionStorage", ORIGIN_STORAGE_KEY);
     const source = TRACK_SOURCES.find((s) => s === stored);
     const payload = JSON.stringify({
       type,
-      ...(opts?.vehiclePublicId ? { vehiclePublicId: opts.vehiclePublicId } : {}),
+      ...(opts?.vehiclePublicId
+        ? { vehiclePublicId: opts.vehiclePublicId }
+        : {}),
       ...(source ? { source } : {}),
     });
 
     const nav = (globalThis as { navigator?: Navigator }).navigator;
     if (
       typeof nav?.sendBeacon === "function" &&
-      nav.sendBeacon("/api/events", new Blob([payload], { type: "application/json" }))
+      nav.sendBeacon(
+        "/api/events",
+        new Blob([payload], { type: "application/json" }),
+      )
     ) {
       return;
     }
@@ -151,7 +205,10 @@ export function initSession(
 ): string {
   try {
     if (!storages.session.getItem(ORIGIN_STORAGE_KEY)) {
-      storages.session.setItem(ORIGIN_STORAGE_KEY, classifySource(search, referrer, ownHost));
+      storages.session.setItem(
+        ORIGIN_STORAGE_KEY,
+        classifySource(search, referrer, ownHost),
+      );
     }
     const staff = staffFlagFromSearch(search);
     if (staff === "on") storages.local.setItem(STAFF_STORAGE_KEY, "1");
@@ -167,7 +224,10 @@ export function initSession(
 }
 
 /** Tipo de contato de um link clicado (null = não é contato ou não conta). */
-export function contactEventFor(href: string | null, pathname: string): TrackEventType | null {
+export function contactEventFor(
+  href: string | null,
+  pathname: string,
+): TrackEventType | null {
   if (!href || !isContactCountedOn(pathname)) return null;
   if (href.startsWith("https://wa.me") || href.startsWith("http://wa.me")) {
     return "CONTACT_WHATSAPP";
