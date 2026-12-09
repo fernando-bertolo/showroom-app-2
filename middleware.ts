@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { resolveSlugByCustomDomain } from "@/lib/customDomain";
-import { defaultSlug, deriveSlugFromHost } from "@/lib/tenant";
+import { defaultSlug, deriveSlugFromHost, legacyRedirectHost } from "@/lib/tenant";
 
 /**
  * Multi-tenant por Host: subdomínio {slug}.byeauto.com.br ou
@@ -12,6 +12,18 @@ import { defaultSlug, deriveSlugFromHost } from "@/lib/tenant";
  */
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host");
+
+  // loja.byeauto.com.br → loja.revintz.com.br (301, mesmo caminho e busca), para o
+  // Google juntar tudo no endereço oficial. /api/ fica de fora: um POST de
+  // formulário redirecionado viraria GET.
+  const officialHost = legacyRedirectHost(host);
+  if (officialHost && !request.nextUrl.pathname.startsWith("/api/")) {
+    const url = request.nextUrl.clone();
+    url.protocol = "https:";
+    url.host = officialHost;
+    url.port = "";
+    return NextResponse.redirect(url, 301);
+  }
   const slug =
     deriveSlugFromHost(host) ??
     (await resolveSlugByCustomDomain(host)) ??
