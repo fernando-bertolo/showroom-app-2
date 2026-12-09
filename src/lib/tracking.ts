@@ -131,3 +131,47 @@ export function sendEvent(type: TrackEventType, opts?: { vehiclePublicId?: strin
     // medição nunca quebra a página
   }
 }
+
+interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/**
+ * Início de sessão: grava a origem uma única vez (sessionStorage), trata
+ * `?equipe=1|0` (localStorage) e devolve a busca sem `origem`/`equipe`
+ * (com "?" quando sobra algo, "" quando não) para limpar a URL.
+ */
+export function initSession(
+  search: string,
+  referrer: string,
+  ownHost: string,
+  storages: { session: StorageLike; local: StorageLike },
+): string {
+  try {
+    if (!storages.session.getItem(ORIGIN_STORAGE_KEY)) {
+      storages.session.setItem(ORIGIN_STORAGE_KEY, classifySource(search, referrer, ownHost));
+    }
+    const staff = staffFlagFromSearch(search);
+    if (staff === "on") storages.local.setItem(STAFF_STORAGE_KEY, "1");
+    else if (staff === "off") storages.local.removeItem(STAFF_STORAGE_KEY);
+  } catch {
+    // storage bloqueado: segue sem medir origem
+  }
+  const params = new URLSearchParams(search);
+  params.delete("origem");
+  params.delete("equipe");
+  const rest = params.toString();
+  return rest ? `?${rest}` : "";
+}
+
+/** Tipo de contato de um link clicado (null = não é contato ou não conta). */
+export function contactEventFor(href: string | null, pathname: string): TrackEventType | null {
+  if (!href || !isContactCountedOn(pathname)) return null;
+  if (href.startsWith("https://wa.me") || href.startsWith("http://wa.me")) {
+    return "CONTACT_WHATSAPP";
+  }
+  if (href.startsWith("tel:")) return "CONTACT_PHONE";
+  return null;
+}

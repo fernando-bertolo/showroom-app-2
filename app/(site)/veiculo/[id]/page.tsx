@@ -15,6 +15,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { VehicleViewTracker } from "@/components/tracking/VehicleViewTracker";
 import { Gallery } from "@/components/vehicle/Gallery";
 import { PriceCard } from "@/components/vehicle/PriceCard";
 import { IconBadge } from "@/design-system/patterns/IconBadge";
@@ -137,6 +138,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <VehicleViewTracker publicId={vehicle.publicId} />
       <nav
         aria-label="Navegação"
         className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground"

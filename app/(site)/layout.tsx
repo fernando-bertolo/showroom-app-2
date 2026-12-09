@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ContactDrawer } from "@/components/contact/ContactDrawer";
+import { Tracker } from "@/components/tracking/Tracker";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { getSlug, getStorefront } from "@/lib/api";
@@ -43,6 +44,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       />
       <div className="flex-1">{children}</div>
       <Footer storefront={storefront} />
+      <Tracker />
       <ContactDrawer whatsapp={storefront.whatsapp} phone={storefront.phone} />
     </div>
   );

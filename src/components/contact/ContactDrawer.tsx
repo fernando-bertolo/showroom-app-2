@@ -158,6 +158,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
                     )}
                     target="_blank"
                     rel="noreferrer"
+                    data-vehicle-id={vehicle?.publicId}
                     className="flex items-center gap-2 rounded-md border border-border p-2.5 transition-colors hover:bg-accent"
                   >
                     <MessageCircle className="size-5 text-[oklch(0.6_0.14_145)]" />
@@ -172,6 +173,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
                 {phone && (
                   <a
                     href={telHref(phone)}
+                    data-vehicle-id={vehicle?.publicId}
                     className="flex items-center gap-2 rounded-md border border-border p-2.5 transition-colors hover:bg-accent"
                   >
                     <Phone className="size-5 text-primary" />

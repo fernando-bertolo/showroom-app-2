@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/design-system/primitives/select";
 import { formatCurrencyBRL, waHref } from "@/lib/format";
+import { sendEvent } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import {
   FINANCING_STEP_FIELDS,
@@ -413,6 +414,7 @@ export function FinancingForm({
         body: JSON.stringify(toPayload(values)),
       });
       if (!res.ok) throw new Error(`Falha ao enviar (${res.status})`);
+      sendEvent("CONTACT_FORM", { vehiclePublicId: values.veiculoPublicId || undefined });
       const data = (await res.json()) as { protocol: string };
       setProtocol(data.protocol);
       window.scrollTo(0, 0);

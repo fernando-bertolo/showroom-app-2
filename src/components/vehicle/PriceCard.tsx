@@ -51,6 +51,7 @@ export function PriceCard({ vehicle, whatsapp }: PriceCardProps) {
               href={waHref(whatsapp, `Olá! Tenho interesse no ${vehicle.name}.`)}
               target="_blank"
               rel="noreferrer"
+              data-vehicle-id={vehicle.publicId}
             >
               <MessageCircle className="text-[oklch(0.6_0.14_145)]" />
               WhatsApp

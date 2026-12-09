@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ORIGIN_STORAGE_KEY,
+  STAFF_STORAGE_KEY,
   classifySource,
+  contactEventFor,
+  initSession,
   isContactCountedOn,
   sendEvent,
   staffFlagFromSearch,
@@ -121,5 +125,79 @@ describe("sendEvent", () => {
     sendEvent("VISIT");
     const [, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
     expect(JSON.parse(await blob.text())).toEqual({ type: "VISIT" });
+  });
+});
+
+function fakeStorage(initial: Record<string, string> = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+  };
+}
+
+describe("initSession", () => {
+  it("grava a origem na primeira página e não sobrescreve na segunda", () => {
+    const session = fakeStorage();
+    const local = fakeStorage();
+    initSession("?origem=instagram", "", HOST, { session, local });
+    expect(session.getItem(ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
+    initSession("?origem=facebook", "https://google.com/", HOST, { session, local });
+    expect(session.getItem(ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
+  });
+
+  it("grava DIRECT quando não há origem nem referrer", () => {
+    const session = fakeStorage();
+    initSession("", "", HOST, { session, local: fakeStorage() });
+    expect(session.getItem(ORIGIN_STORAGE_KEY)).toBe("DIRECT");
+  });
+
+  it("?equipe=1 marca o aparelho e ?equipe=0 remove", () => {
+    const session = fakeStorage();
+    const local = fakeStorage();
+    initSession("?equipe=1", "", HOST, { session, local });
+    expect(local.getItem(STAFF_STORAGE_KEY)).toBe("1");
+    initSession("?equipe=0", "", HOST, { session, local });
+    expect(local.getItem(STAFF_STORAGE_KEY)).toBeNull();
+  });
+
+  it("devolve a busca sem origem/equipe, mantendo o resto", () => {
+    const s = { session: fakeStorage(), local: fakeStorage() };
+    expect(initSession("?origem=google&equipe=1&marca=fiat", "", HOST, s)).toBe("?marca=fiat");
+    expect(initSession("?origem=google", "", HOST, s)).toBe("");
+    expect(initSession("?marca=fiat", "", HOST, s)).toBe("?marca=fiat");
+  });
+
+  it("não lança com storage bloqueado", () => {
+    const boom = {
+      getItem: () => {
+        throw new Error("x");
+      },
+      setItem: () => {
+        throw new Error("x");
+      },
+      removeItem: () => {
+        throw new Error("x");
+      },
+    };
+    expect(() => initSession("?equipe=1", "", HOST, { session: boom, local: boom })).not.toThrow();
+  });
+});
+
+describe("contactEventFor", () => {
+  it("wa.me vira CONTACT_WHATSAPP e tel: vira CONTACT_PHONE", () => {
+    expect(contactEventFor("https://wa.me/5511999999999?text=oi", "/estoque")).toBe(
+      "CONTACT_WHATSAPP",
+    );
+    expect(contactEventFor("tel:+5511999999999", "/veiculo/abc")).toBe("CONTACT_PHONE");
+  });
+
+  it("outros links e /vender não contam", () => {
+    expect(contactEventFor("/estoque", "/")).toBeNull();
+    expect(contactEventFor("https://example.com", "/")).toBeNull();
+    expect(contactEventFor(null, "/")).toBeNull();
+    expect(contactEventFor("https://wa.me/5511999999999", "/vender")).toBeNull();
+    expect(contactEventFor("tel:+5511999999999", "/vender")).toBeNull();
   });
 });

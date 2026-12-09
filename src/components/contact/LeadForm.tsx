@@ -11,6 +11,7 @@ import { IconBadge } from "@/design-system/patterns/IconBadge";
 import { Button } from "@/design-system/primitives/button";
 import { Input } from "@/design-system/primitives/input";
 import { Textarea } from "@/design-system/primitives/textarea";
+import { sendEvent } from "@/lib/tracking";
 import { leadFormSchema, type LeadFormValues, type LeadSource } from "@/types/contact";
 
 interface LeadFormProps {
@@ -32,6 +33,10 @@ export async function postLead(payload: Record<string, unknown>): Promise<{ prot
   if (!res.ok) {
     throw new Error(`Falha ao enviar (${res.status})`);
   }
+  // Só conta depois do envio bem-sucedido (usado pelo formulário da ficha e pelo drawer).
+  const vehiclePublicId =
+    typeof payload.vehiclePublicId === "string" ? payload.vehiclePublicId : undefined;
+  sendEvent("CONTACT_FORM", { vehiclePublicId });
   return (await res.json()) as { protocol: string };
 }
 
