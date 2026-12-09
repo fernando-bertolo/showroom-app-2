@@ -232,7 +232,7 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
           <h1 className="mt-4 text-2xl font-bold tracking-tight">Recebemos sua solicitação</h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Um consultor da nossa equipe de compra vai analisar seu {marca} {modelo} {ano} e entrar
-            em contato em até 24h úteis com uma proposta inicial.
+            em contato com uma proposta inicial.
           </p>
 
           <div className="mt-6 flex w-full justify-around gap-4 rounded-md bg-muted px-5 py-4 text-sm">
@@ -246,7 +246,7 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
                 Resposta em
               </div>
-              <div className="mt-0.5 font-bold">até 24h úteis</div>
+              <div className="mt-0.5 font-bold">Em breve</div>
             </div>
           </div>
 
@@ -285,8 +285,7 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
           Venda seu carro com a gente
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Avaliamos seu veículo em até 24h. Compramos à vista ou aceitamos como entrada em um
-          seminovo da loja.
+          Conte sobre o seu carro e a loja responde com uma proposta.
         </p>
       </header>
 

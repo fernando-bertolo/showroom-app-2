@@ -27,7 +27,7 @@ export function PriceCard({ vehicle, whatsapp }: PriceCardProps) {
   return (
     <Card className="gap-0 p-6">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Preço à vista
+        Preço
       </p>
       <p className="num mt-1 text-3xl font-bold tracking-tight">
         {formatCurrencyBRL(vehicle.salePrice)}

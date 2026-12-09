@@ -16,13 +16,25 @@ export function HomePadrao({ storefront, total, vehicles }: HomeProps) {
   const items = differentialItems(storefront.differentials, storefront.warrantyMonths);
   const hasAbout = Boolean(storefront.about?.trim());
   const stripItems = items.slice(0, 3);
+  const actions = (
+    <div className="flex flex-wrap gap-3">
+      <Button asChild>
+        <Link href="/estoque">Conheça o estoque</Link>
+      </Button>
+      <Button variant="outline" asChild>
+        <Link href="/onde-estamos">
+          <MapPin /> Como chegar
+        </Link>
+      </Button>
+    </div>
+  );
 
   return (
     <div>
       <HomeHero bannerUrl={storefront.bannerUrl ?? null} tradeName={storefront.tradeName} />
 
       {/* Faixa: número de carros + até 3 diferenciais */}
-      <div className="bg-primary text-primary-foreground">
+      <div data-home-strip="" className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:gap-x-10 lg:px-8">
           <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:size-12 sm:rounded-2xl">
@@ -64,21 +76,17 @@ export function HomePadrao({ storefront, total, vehicles }: HomeProps) {
             {hasAbout && (
               <div>
                 <AboutStore text={storefront.about} />
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Button asChild>
-                    <Link href="/estoque">Conheça o estoque</Link>
-                  </Button>
-                  <Button variant="outline" asChild>
-                    <Link href="/onde-estamos">
-                      <MapPin /> Como chegar
-                    </Link>
-                  </Button>
-                </div>
+                <div className="mt-6">{actions}</div>
               </div>
             )}
             <Differentials items={items} variant="cards" />
           </div>
         </section>
+      )}
+
+      {/* Sem "Sobre a loja", os atalhos continuam visíveis numa linha discreta */}
+      {!hasAbout && (
+        <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">{actions}</div>
       )}
 
       {/* Em destaque */}

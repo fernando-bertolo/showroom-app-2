@@ -564,7 +564,7 @@ export function FinancingForm({
           <h1 className="mt-4 text-2xl font-bold tracking-tight">Recebemos sua solicitação</h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Um consultor vai analisar sua simulação{veiculoNome ? ` para o ${veiculoNome}` : ""} e
-            entrar em contato em até 24h úteis com as melhores condições de financiamento.
+            entrar em contato com as condições de financiamento.
           </p>
 
           <div className="mt-6 flex w-full justify-around gap-4 rounded-md bg-muted px-5 py-4 text-sm">
@@ -578,7 +578,7 @@ export function FinancingForm({
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
                 Resposta em
               </div>
-              <div className="mt-0.5 font-bold">até 24h úteis</div>
+              <div className="mt-0.5 font-bold">Em breve</div>
             </div>
           </div>
 
