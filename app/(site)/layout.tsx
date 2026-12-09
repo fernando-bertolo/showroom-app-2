@@ -6,8 +6,9 @@ import { ContactDrawer } from "@/components/contact/ContactDrawer";
 import { Tracker } from "@/components/tracking/Tracker";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { getSlug, getStorefront } from "@/lib/api";
+import { getActiveTemplate, getSlug, getStorefront } from "@/lib/api";
 import { buildSkinCss } from "@/lib/skin";
+import { TemplateProvider } from "@/stores/template";
 
 export async function generateMetadata(): Promise<Metadata> {
   const slug = await getSlug();
@@ -36,24 +37,30 @@ export default async function SiteLayout({
   const storefront = await getStorefront(slug);
   if (!storefront) notFound();
 
+  const template = await getActiveTemplate(storefront);
   const skinCss = buildSkinCss(
     storefront.primaryColor,
     storefront.secondaryColor,
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {skinCss && <style dangerouslySetInnerHTML={{ __html: skinCss }} />}
-      <Header
-        tradeName={storefront.tradeName}
-        logoUrl={storefront.logoUrl}
-        phone={storefront.phone}
-      />
-      {/* Antes dos filhos: o init da sessão não pode vir depois do VEHICLE_VIEW da ficha. */}
-      <Tracker />
-      <div className="flex-1">{children}</div>
-      <Footer storefront={storefront} />
-      <ContactDrawer whatsapp={storefront.whatsapp} phone={storefront.phone} />
-    </div>
+    <TemplateProvider template={template}>
+      <div className="flex min-h-screen flex-col">
+        {skinCss && <style dangerouslySetInnerHTML={{ __html: skinCss }} />}
+        <Header
+          tradeName={storefront.tradeName}
+          logoUrl={storefront.logoUrl}
+          phone={storefront.phone}
+        />
+        {/* Antes dos filhos: o init da sessão não pode vir depois do VEHICLE_VIEW da ficha. */}
+        <Tracker />
+        <div className="flex-1">{children}</div>
+        <Footer storefront={storefront} />
+        <ContactDrawer
+          whatsapp={storefront.whatsapp}
+          phone={storefront.phone}
+        />
+      </div>
+    </TemplateProvider>
   );
 }

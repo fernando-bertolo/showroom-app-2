@@ -58,6 +58,16 @@ export interface VehicleDetail extends Omit<VehicleSummary, "coverImage"> {
 }
 
 /** Configuração pública da vitrine de uma loja. */
+export type ShowroomTemplate = "PADRAO" | "NOITE" | "GALERIA" | "LOJA";
+
+export type ShowroomDifferential =
+  | "ACEITA_TROCA"
+  | "FINANCIAMENTO"
+  | "GARANTIA"
+  | "LAUDO_CAUTELAR"
+  | "ENTREGA"
+  | "DOCUMENTACAO";
+
 export interface Storefront {
   tradeName: string;
   logoUrl: string | null;
@@ -71,4 +81,9 @@ export interface Storefront {
   instagramUrl: string | null;
   facebookUrl: string | null;
   planWatermark: boolean;
+  /** Campos novos: ausentes em API antiga (tratar como PADRAO / [] / null / null). */
+  template?: ShowroomTemplate | null;
+  about?: string | null;
+  differentials?: ShowroomDifferential[] | null;
+  warrantyMonths?: number | null;
 }

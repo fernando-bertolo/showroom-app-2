@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { resolveSlugByCustomDomain } from "@/lib/customDomain";
+import { PREVIEW_TEMPLATE_HEADER, parseTemplateParam } from "@/lib/template";
 import { defaultSlug, deriveSlugFromHost } from "@/lib/tenant";
 
 /**
@@ -19,6 +20,12 @@ export async function middleware(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-branch-slug", slug);
+
+  // Pré-visualização de modelo: nunca confia no cabeçalho vindo do cliente;
+  // só repassa o valor de um ?modelo= válido.
+  requestHeaders.delete(PREVIEW_TEMPLATE_HEADER);
+  const preview = parseTemplateParam(request.nextUrl.searchParams.get("modelo"));
+  if (preview) requestHeaders.set(PREVIEW_TEMPLATE_HEADER, preview);
 
   return NextResponse.next({
     request: { headers: requestHeaders },
