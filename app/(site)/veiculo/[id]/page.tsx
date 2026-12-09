@@ -13,6 +13,7 @@ import {
   Palette,
 } from "lucide-react";
 
+import { JsonLd } from "@/components/seo/JsonLd";
 import { VehicleViewTracker } from "@/components/tracking/VehicleViewTracker";
 import { Gallery } from "@/components/vehicle/Gallery";
 import { PriceCard } from "@/components/vehicle/PriceCard";
@@ -22,6 +23,8 @@ import { Card } from "@/design-system/primitives/card";
 import { getSlug, getStorefront, getVehicle } from "@/lib/api";
 import { formatCurrencyBRL, formatKm } from "@/lib/format";
 import { colorLabel, fuelLabel, transmissionLabel } from "@/lib/labels";
+import { storefrontPlace, vehicleJsonLd, type AddressPlace } from "@/lib/seo";
+import { getSiteOrigin } from "@/lib/site";
 
 import type { VehicleDetail, VehicleSummary } from "@/types/vehicle";
 
@@ -36,18 +39,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!vehicle) return { title: "Veículo não encontrado" };
 
   const tradeName = storefront?.tradeName ?? "";
-  const description = `${vehicle.name} ${vehicle.manufacturerYear}/${vehicle.modelYear}, ${formatKm(vehicle.mileage)} por ${formatCurrencyBRL(vehicle.salePrice)}${tradeName ? ` na ${tradeName}` : ""}.`;
+  const place = storefrontPlace(storefront);
+  const description = vehicleDescription(vehicle, tradeName, place);
   const firstImage = vehicle.images[0];
+  // "Civic EXL 2021/2022 em Piracicaba": ano e cidade entram na busca de quem procura o carro.
+  const title = `${vehicle.name} ${vehicle.manufacturerYear}/${vehicle.modelYear}${place ? ` em ${place.city}` : ""}`;
 
   return {
-    title: vehicle.name,
+    title,
     description,
+    alternates: { canonical: `/veiculo/${encodeURIComponent(id)}` },
     openGraph: {
-      title: tradeName ? `${vehicle.name} | ${tradeName}` : vehicle.name,
+      title: tradeName ? `${title} | ${tradeName}` : title,
       description,
       ...(firstImage ? { images: [firstImage] } : {}),
     },
   };
+}
+
+function vehicleDescription(
+  vehicle: VehicleDetail,
+  tradeName: string,
+  place: AddressPlace | null,
+): string {
+  const where = [tradeName ? ` na ${tradeName}` : "", place ? ` em ${place.city} - ${place.uf}` : ""].join("");
+  return `${vehicle.name} ${vehicle.manufacturerYear}/${vehicle.modelYear}, ${formatKm(vehicle.mileage)} por ${formatCurrencyBRL(vehicle.salePrice)}${where}.`;
 }
 
 function toSummary(vehicle: VehicleDetail): VehicleSummary {
@@ -95,9 +111,17 @@ export default async function VehicleDetailPage({ params }: PageProps) {
   if (!vehicle) notFound();
 
   const summary = toSummary(vehicle);
+  const origin = await getSiteOrigin();
+  const vehicleUrl = `${origin}/veiculo/${encodeURIComponent(id)}`;
+  const description = vehicleDescription(
+    vehicle,
+    storefront?.tradeName ?? "",
+    storefrontPlace(storefront),
+  );
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <JsonLd data={vehicleJsonLd(vehicle, vehicleUrl, origin, description)} />
       <VehicleViewTracker publicId={vehicle.publicId} />
       <nav
         aria-label="Navegação"

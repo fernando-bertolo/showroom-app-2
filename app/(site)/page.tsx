@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { HomeGaleria } from "@/components/templates/HomeGaleria";
 import { HomeLoja } from "@/components/templates/HomeLoja";
 import { HomeNoite } from "@/components/templates/HomeNoite";
@@ -30,6 +32,10 @@ const EMPTY_STOREFRONT: Storefront = {
 
 /** Quantos carros cada modelo mostra na página inicial. */
 const HOME_SIZE = { PADRAO: 3, NOITE: 7, GALERIA: 6, LOJA: 6 } as const;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function LandingPage() {
   const slug = await getSlug();

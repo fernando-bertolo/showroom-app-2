@@ -5,6 +5,8 @@ import { getSlug, getStorefront, getVehicles } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Financiamento",
+  // ?veiculo= só pré-seleciona o carro: todas são a mesma página.
+  alternates: { canonical: "/financiamento" },
 };
 
 interface PageProps {

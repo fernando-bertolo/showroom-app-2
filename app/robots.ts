@@ -1,17 +1,18 @@
-import { headers } from "next/headers";
+import { getSiteOrigin } from "@/lib/site";
 
 import type { MetadataRoute } from "next";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const h = await headers();
-  const host = h.get("host") ?? "localhost:3001";
-  const protocol = host.includes("localhost") || host.startsWith("127.") ? "http" : "https";
+  const origin = await getSiteOrigin();
 
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      // Rotas internas de envio de formulário.
+      disallow: "/api/",
     },
-    sitemap: `${protocol}://${host}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
+    host: origin,
   };
 }
