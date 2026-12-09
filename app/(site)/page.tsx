@@ -1,3 +1,6 @@
+import { HomeGaleria } from "@/components/templates/HomeGaleria";
+import { HomeLoja } from "@/components/templates/HomeLoja";
+import { HomeNoite } from "@/components/templates/HomeNoite";
 import { HomePadrao } from "@/components/templates/HomePadrao";
 import {
   getActiveTemplate,
@@ -25,15 +28,18 @@ const EMPTY_STOREFRONT: Storefront = {
   planWatermark: false,
 };
 
+/** Quantos carros cada modelo mostra na página inicial. */
+const HOME_SIZE = { PADRAO: 3, NOITE: 7, GALERIA: 6, LOJA: 6 } as const;
+
 export default async function LandingPage() {
   const slug = await getSlug();
-  const [storefront, list] = await Promise.all([
-    getStorefront(slug),
-    getVehicles(slug, { size: 3, page: 0 }),
-  ]);
+  const storefront = await getStorefront(slug);
   const template = await getActiveTemplate(storefront);
-  // O Padrão não usa as facetas; evita a chamada extra.
-  const facets = template === "PADRAO" ? null : await getVehicleFacets(slug);
+  // Só a Loja usa as facetas (busca por marca, modelo e ano).
+  const [list, facets] = await Promise.all([
+    getVehicles(slug, { size: HOME_SIZE[template], page: 0 }),
+    template === "LOJA" ? getVehicleFacets(slug) : Promise.resolve(null),
+  ]);
 
   const props: HomeProps = {
     storefront: storefront ?? EMPTY_STOREFRONT,
@@ -43,7 +49,12 @@ export default async function LandingPage() {
   };
 
   switch (template) {
-    // Noite, Galeria e Loja entram na Task 4; até lá caem no Padrão.
+    case "NOITE":
+      return <HomeNoite {...props} />;
+    case "GALERIA":
+      return <HomeGaleria {...props} />;
+    case "LOJA":
+      return <HomeLoja {...props} />;
     default:
       return <HomePadrao {...props} />;
   }
