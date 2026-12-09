@@ -1,10 +1,12 @@
 import Link from "next/link";
 
 import { telHref, waHref } from "@/lib/format";
+import { storefrontAddressText } from "@/lib/seo";
 
 import type { Storefront } from "@/types/vehicle";
 
 export function Footer({ storefront }: { storefront: Storefront }) {
+  const address = storefrontAddressText(storefront);
   const year = new Date().getFullYear();
 
   return (
@@ -114,10 +116,10 @@ export function Footer({ storefront }: { storefront: Storefront }) {
                   </a>
                 </li>
               )}
-              {storefront.address && (
+              {address && (
                 <li>
                   <Link href="/onde-estamos" className="transition-colors hover:text-foreground">
-                    {storefront.address}
+                    {address}
                   </Link>
                 </li>
               )}
