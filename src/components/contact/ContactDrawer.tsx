@@ -188,7 +188,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
           )}
 
           <p className="border-t border-dashed border-border pt-4 text-xs text-muted-foreground">
-            Ou preencha abaixo que nosso consultor entra em contato:
+            Ou preencha abaixo e a loja entra em contato com você:
           </p>
 
           <Field label="Seu nome" htmlFor="cd-nome" error={errors.name?.message}>

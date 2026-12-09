@@ -117,11 +117,11 @@ export function HomeNoite({ storefront, total, vehicles }: HomeProps) {
           <p className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 text-center text-sm text-muted-foreground">
             O estoque está sendo atualizado. Volte em breve ou fale com a loja.
           </p>
-        ) : (
+        ) : total > 1 ? (
           <p className="text-center text-sm text-muted-foreground">
             Veja os demais carros no estoque completo.
           </p>
-        )}
+        ) : null}
       </section>
 
       {items.length > 0 && (

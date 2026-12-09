@@ -16,6 +16,7 @@ import type { HomeProps } from "./types";
 /** Loja (claro, foco em busca): busca no topo, selos, grade, vender ou trocar e Sobre. */
 export function HomeLoja({ storefront, total, vehicles, facets }: HomeProps) {
   const items = differentialItems(storefront.differentials, storefront.warrantyMonths);
+  const acceptsTrade = items.some((i) => i.code === "ACEITA_TROCA");
   const hasAbout = Boolean(storefront.about?.trim());
   const list = vehicles.slice(0, 6);
 
@@ -64,7 +65,7 @@ export function HomeLoja({ storefront, total, vehicles, facets }: HomeProps) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-8">
           <div>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Quer vender ou trocar o seu?
+              {acceptsTrade ? "Quer vender ou trocar o seu?" : "Quer vender o seu carro?"}
             </h2>
             <p className="mt-2 text-background/70">Conte sobre o seu carro e a loja responde.</p>
           </div>

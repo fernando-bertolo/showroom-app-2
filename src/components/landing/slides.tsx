@@ -145,7 +145,7 @@ export const SLIDES: Slide[] = [
         <circle cx="800" cy="222" r="42" fill="oklch(0.78 0.08 35)" />
         <rect x="0" y="490" width="1200" height="70" fill="oklch(0.48 0.18 255)" opacity=".88" />
         <text x="600" y="534" textAnchor="middle" fill="white" fontSize="20" fontFamily="sans-serif" fontWeight="600">
-          Consultores especializados para te ajudar na melhor escolha
+          Fale direto com a loja pelo WhatsApp
         </text>
       </svg>
     ),

@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ContactDrawer } from "@/components/contact/ContactDrawer";
+import { PreviewLinks } from "@/components/layout/PreviewLinks";
 import { Tracker } from "@/components/tracking/Tracker";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { getActiveTemplate, getSlug, getStorefront } from "@/lib/api";
+import { getActiveTemplate, getPreviewTemplate, getSlug, getStorefront } from "@/lib/api";
 import { buildSkinCss } from "@/lib/skin";
 import { TemplateProvider } from "@/stores/template";
 
@@ -38,6 +39,7 @@ export default async function SiteLayout({
   if (!storefront) notFound();
 
   const template = await getActiveTemplate(storefront);
+  const preview = await getPreviewTemplate();
   const skinCss = buildSkinCss(
     storefront.primaryColor,
     storefront.secondaryColor,
@@ -45,6 +47,7 @@ export default async function SiteLayout({
 
   return (
     <TemplateProvider template={template}>
+      {preview && <PreviewLinks modelo={preview} />}
       <div className="flex min-h-screen flex-col">
         {skinCss && <style dangerouslySetInnerHTML={{ __html: skinCss }} />}
         <Header

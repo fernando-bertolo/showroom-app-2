@@ -35,7 +35,7 @@ function HeroContent() {
           onClick={() => openContact()}
           className="border-white/35 bg-white/10 text-white hover:bg-white/20 hover:text-white"
         >
-          <MessageCircle /> Falar com consultor
+          <MessageCircle /> Falar com a loja
         </Button>
       </div>
     </>

@@ -50,6 +50,15 @@ describe("HomeNoite", () => {
     expect(html).toContain("Carro 1");
   });
 
+  it("a chamada para os demais carros só aparece com mais de um carro no estoque", () => {
+    const one = render(homeProps({ total: 1, vehicles: [makeVehicle(1, "https://x/1.jpg")] }));
+    expect(one).not.toContain("demais carros");
+    const many = render(
+      homeProps({ total: 3, vehicles: [makeVehicle(1, "https://x/1.jpg")] }),
+    );
+    expect(many).toContain("Veja os demais carros");
+  });
+
   it("estoque vazio mostra a mensagem de estoque em atualização", () => {
     const html = render(homeProps({ total: 0 }));
     expect(html).toContain("O estoque está sendo atualizado");

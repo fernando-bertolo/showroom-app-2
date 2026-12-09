@@ -41,8 +41,15 @@ describe("HomeLoja", () => {
   });
 
   it("tem o bloco de vender ou trocar apontando para /vender", () => {
-    const html = render(homeProps());
+    const html = render(homeProps({ storefront: { differentials: ["ACEITA_TROCA"] } }));
     expect(html).toContain("Quer vender ou trocar o seu?");
+    expect(html).toContain('href="/vender"');
+  });
+
+  it("sem o diferencial de troca o bloco só fala em vender", () => {
+    const html = render(homeProps({ storefront: { differentials: ["GARANTIA"] } }));
+    expect(html).toContain("Quer vender o seu carro?");
+    expect(html).not.toContain("trocar o seu");
     expect(html).toContain('href="/vender"');
   });
 
