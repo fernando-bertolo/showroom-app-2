@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ORIGIN_STORAGE_KEY,
   STAFF_STORAGE_KEY,
+  VISIT_STORAGE_KEY,
+  claimDailyVisit,
   classifySource,
   contactEventFor,
   initSession,
   isContactCountedOn,
+  saoPauloDay,
+  sendDailyVisit,
   sendEvent,
   staffFlagFromSearch,
 } from "./tracking";
@@ -296,5 +300,70 @@ describe("ensureSession (ordem de montagem)", () => {
     });
     mod.ensureSession();
     expect(sessionStorage.getItem(mod.ORIGIN_STORAGE_KEY)).toBe("INSTAGRAM");
+  });
+});
+
+describe("sendEvent com sendBeacon que lança", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("cai no fetch keepalive", () => {
+    const { sendBeacon, fetchMock } = stubBrowser({});
+    sendBeacon.mockImplementation(() => {
+      throw new TypeError("Illegal invocation");
+    });
+    expect(() => sendEvent("VISIT")).not.toThrow();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.keepalive).toBe(true);
+  });
+});
+
+describe("saoPauloDay", () => {
+  it("usa o dia de São Paulo, não o UTC", () => {
+    // 02:30 UTC de 10/12 = 23:30 de 09/12 em São Paulo
+    expect(saoPauloDay(new Date("2026-12-10T02:30:00Z"))).toBe("2026-12-09");
+    expect(saoPauloDay(new Date("2026-12-10T03:00:00Z"))).toBe("2026-12-10");
+  });
+});
+
+describe("claimDailyVisit", () => {
+  it("envia a primeira do dia, pula as seguintes e volta no dia seguinte", () => {
+    const session = fakeStorage();
+    expect(claimDailyVisit(session, "2026-12-09")).toBe(true);
+    expect(session.getItem(VISIT_STORAGE_KEY)).toBe("2026-12-09");
+    expect(claimDailyVisit(session, "2026-12-09")).toBe(false);
+    expect(claimDailyVisit(session, "2026-12-10")).toBe(true);
+    expect(claimDailyVisit(session, "2026-12-10")).toBe(false);
+  });
+
+  it("storage bloqueado: envia (a API deduplica)", () => {
+    const blocked = {
+      getItem: () => {
+        throw new Error("bloqueado");
+      },
+      setItem: () => {
+        throw new Error("bloqueado");
+      },
+    };
+    expect(claimDailyVisit(blocked, "2026-12-09")).toBe(true);
+  });
+});
+
+describe("sendDailyVisit", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("uma VISIT por sessão e dia de São Paulo", () => {
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal("sessionStorage", fakeStorage());
+    vi.stubGlobal("localStorage", fakeStorage());
+    vi.stubGlobal("navigator", { sendBeacon });
+    vi.stubGlobal("fetch", vi.fn());
+
+    sendDailyVisit(new Date("2026-12-09T15:00:00Z"));
+    sendDailyVisit(new Date("2026-12-10T02:59:00Z")); // ainda 09/12 em SP
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
+
+    sendDailyVisit(new Date("2026-12-10T03:01:00Z")); // 10/12 em SP
+    expect(sendBeacon).toHaveBeenCalledTimes(2);
   });
 });

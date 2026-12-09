@@ -4,10 +4,15 @@ import * as React from "react";
 
 import { usePathname } from "next/navigation";
 
-import { contactEventFor, ensureSession, sendEvent } from "@/lib/tracking";
+import {
+  contactEventFor,
+  ensureSession,
+  sendDailyVisit,
+  sendEvent,
+} from "@/lib/tracking";
 
 /**
- * Contagem de desempenho da vitrine: VISIT a cada troca de página e
+ * Contagem de desempenho da vitrine: VISIT (uma por sessão e dia) e
  * cliques em WhatsApp/telefone. A lógica de decisão fica em `lib/tracking`.
  */
 export function Tracker() {
@@ -17,7 +22,7 @@ export function Tracker() {
 
   React.useEffect(() => {
     ensureSession();
-    sendEvent("VISIT");
+    sendDailyVisit();
   }, [pathname]);
 
   React.useEffect(() => {

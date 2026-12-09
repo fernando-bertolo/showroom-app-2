@@ -32,6 +32,50 @@ export const TRACK_SOURCES: readonly TrackSource[] = [
 
 export const ORIGIN_STORAGE_KEY = "revintz:origem";
 export const STAFF_STORAGE_KEY = "revintz:equipe";
+/** Dia (São Paulo, YYYY-MM-DD) da última VISIT enviada nesta sessão do navegador. */
+export const VISIT_STORAGE_KEY = "revintz:visita";
+
+const SP_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Dia de São Paulo (YYYY-MM-DD) do instante dado: o mesmo "dia" que a API usa. */
+export function saoPauloDay(now: Date): string {
+  return SP_DAY.format(now);
+}
+
+/**
+ * VISIT no máximo uma vez por sessão do navegador e por dia de São Paulo: a
+ * API já conta a visita uma vez por dia, então repetir só gera carga (e pode
+ * gastar o limite por IP que a Vercel compartilha). Marca o dia e devolve
+ * true quando deve enviar; storage bloqueado = envia (a API deduplica).
+ */
+export function claimDailyVisit(
+  session: Pick<StorageLike, "getItem" | "setItem">,
+  today: string,
+): boolean {
+  try {
+    if (session.getItem(VISIT_STORAGE_KEY) === today) return false;
+    session.setItem(VISIT_STORAGE_KEY, today);
+  } catch {
+    // storage bloqueado: envia mesmo assim
+  }
+  return true;
+}
+
+/** Envia VISIT se ainda não foi enviada hoje nesta sessão. Nunca lança. */
+export function sendDailyVisit(now: Date = new Date()): void {
+  try {
+    const session = (globalThis as { sessionStorage?: Storage }).sessionStorage;
+    if (session && !claimDailyVisit(session, saoPauloDay(now))) return;
+  } catch {
+    // storage inacessível: envia (a API deduplica por dia)
+  }
+  sendEvent("VISIT");
+}
 
 const PARAM_SOURCES: Record<string, TrackSource> = {
   instagram: "INSTAGRAM",
@@ -163,14 +207,18 @@ export function sendEvent(
     });
 
     const nav = (globalThis as { navigator?: Navigator }).navigator;
-    if (
-      typeof nav?.sendBeacon === "function" &&
-      nav.sendBeacon(
-        "/api/events",
-        new Blob([payload], { type: "application/json" }),
-      )
-    ) {
-      return;
+    try {
+      if (
+        typeof nav?.sendBeacon === "function" &&
+        nav.sendBeacon(
+          "/api/events",
+          new Blob([payload], { type: "application/json" }),
+        )
+      ) {
+        return;
+      }
+    } catch {
+      // sendBeacon que lança (navegador antigo, CSP): cai no fetch abaixo
     }
 
     if (typeof fetch === "function") {
