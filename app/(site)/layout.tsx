@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { ContactDrawer } from "@/components/contact/ContactDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getSlug, getStorefront } from "@/lib/api";
+import { dealerJsonLd, parseAddressPlace, placeLabel } from "@/lib/seo";
+import { getSiteOrigin } from "@/lib/site";
 import { buildSkinCss } from "@/lib/skin";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,12 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!storefront) {
     return { title: "Vitrine não encontrada" };
   }
+  // Cidade no título e na descrição: é o que casa com "loja de carros em <cidade>".
+  const where = placeLabel(parseAddressPlace(storefront.address));
   return {
+    // Base das URLs relativas (canônico de cada página, imagens de compartilhamento).
+    metadataBase: new URL(await getSiteOrigin()),
     title: {
-      default: storefront.tradeName,
+      default: where
+        ? `${storefront.tradeName} | Carros à venda em ${where}`
+        : storefront.tradeName,
       template: `%s | ${storefront.tradeName}`,
     },
-    description: `Estoque de veículos da ${storefront.tradeName}. Confira preços, fotos e fale direto com a loja.`,
+    description: `Estoque de carros da ${storefront.tradeName}${where ? ` em ${where}` : ""}. Confira preços, fotos e fale direto com a loja.`,
+    openGraph: { siteName: storefront.tradeName, locale: "pt_BR", type: "website" },
     // Favicon por loja: o browser aceita PNG/WebP como ícone; sem logo,
     // fica o ícone padrão do app.
     ...(storefront.logoUrl ? { icons: { icon: storefront.logoUrl } } : {}),
@@ -32,10 +42,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   if (!storefront) notFound();
 
   const skinCss = buildSkinCss(storefront.primaryColor, storefront.secondaryColor);
+  const origin = await getSiteOrigin();
 
   return (
     <div className="flex min-h-screen flex-col">
       {skinCss && <style dangerouslySetInnerHTML={{ __html: skinCss }} />}
+      <JsonLd data={dealerJsonLd(storefront, origin)} />
       <Header
         tradeName={storefront.tradeName}
         logoUrl={storefront.logoUrl}

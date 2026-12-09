@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import Link from "next/link";
 
 import {
@@ -40,6 +42,10 @@ const WHY_ITEMS: { icon: LucideIcon; title: string; body: string }[] = [
     body: "Histórico completo: FIPE, multas, recalls e registro de proprietários anteriores.",
   },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function LandingPage() {
   const slug = await getSlug();

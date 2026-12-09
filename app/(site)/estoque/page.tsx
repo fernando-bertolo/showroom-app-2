@@ -9,12 +9,44 @@ import { SortSelect } from "@/components/vehicle/SortSelect";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { EmptyState } from "@/design-system/patterns/EmptyState";
 import { ErrorState } from "@/design-system/patterns/ErrorState";
-import { getSlug, getVehicleFacets, getVehicles, type VehicleQuery, type VehicleSort } from "@/lib/api";
+import {
+  getSlug,
+  getStorefront,
+  getVehicleFacets,
+  getVehicles,
+  type VehicleQuery,
+  type VehicleSort,
+} from "@/lib/api";
 import { formatNumber } from "@/lib/format";
+import { parseAddressPlace, placeLabel } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Estoque",
-};
+/**
+ * Canônico: /estoque, ou /estoque?page=N nas páginas seguintes. Filtros e
+ * ordenação apontam para a lista sem filtro (são variações da mesma página).
+ */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const slug = await getSlug();
+  const [sp, storefront] = await Promise.all([searchParams, getStorefront(slug)]);
+  const where = placeLabel(parseAddressPlace(storefront?.address));
+  const filtered = ["brand", "model", "minYear", "maxYear", "maxKm", "sort"].some((k) =>
+    first(sp[k]),
+  );
+  const page = toNumber(first(sp.page)) ?? 1;
+  const canonical = !filtered && page > 1 ? `/estoque?page=${page}` : "/estoque";
+  const tradeName = storefront?.tradeName;
+
+  return {
+    title: where ? `Carros à venda em ${where}` : "Estoque",
+    description: tradeName
+      ? `Todos os carros à venda na ${tradeName}${where ? ` em ${where}` : ""}: preços, fotos, ano e quilometragem.`
+      : undefined,
+    alternates: { canonical },
+  };
+}
 
 const PAGE_SIZE = 12;
 

@@ -8,10 +8,19 @@ import { Button } from "@/design-system/primitives/button";
 import { Card } from "@/design-system/primitives/card";
 import { getSlug, getStorefront } from "@/lib/api";
 import { telHref } from "@/lib/format";
+import { parseAddressPlace, placeLabel } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Onde estamos",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const storefront = await getStorefront(await getSlug());
+  const where = placeLabel(parseAddressPlace(storefront?.address));
+  return {
+    title: where ? `Onde estamos em ${where}` : "Onde estamos",
+    description: storefront?.address
+      ? `Endereço, mapa e horário de atendimento da ${storefront.tradeName}: ${storefront.address}.`
+      : undefined,
+    alternates: { canonical: "/onde-estamos" },
+  };
+}
 
 export default async function LocationPage() {
   const slug = await getSlug();
