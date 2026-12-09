@@ -62,7 +62,9 @@ export function parseAddressPlace(address: string | null | undefined): AddressPl
 
 /**
  * Cidade, UF e CEP da loja: do cadastro (API) quando houver; senão, extraídos
- * do texto livre da vitrine (API antiga ou loja sem endereço cadastrado).
+ * do texto livre da vitrine (API antiga ou loja sem endereço cadastrado). A rua
+ * só sai do texto livre: a API não expõe rua/número do cadastro (a loja pode
+ * funcionar num endereço residencial e escolhe o que mostrar).
  */
 export function storefrontPlace(storefront: Storefront | null | undefined): AddressPlace | null {
   if (!storefront) return null;
@@ -70,7 +72,7 @@ export function storefrontPlace(storefront: Storefront | null | undefined): Addr
   const uf = storefront.state?.trim().toUpperCase();
   if (city && uf && UFS.has(uf)) {
     return {
-      street: storefront.streetAddress?.trim() ?? "",
+      street: parseAddressPlace(storefront.address)?.street ?? "",
       city,
       uf,
       postalCode: storefront.zipcode ?? null,
@@ -81,7 +83,7 @@ export function storefrontPlace(storefront: Storefront | null | undefined): Addr
 
 /**
  * Endereço para exibir e para o mapa: o texto livre da vitrine, se o lojista
- * preencheu; senão o do cadastro ("Rua das Flores, 100 - Centro, São Paulo - SP").
+ * preencheu; senão só a cidade do cadastro ("São Paulo - SP").
  */
 export function storefrontAddressText(storefront: Storefront | null | undefined): string | null {
   const typed = storefront?.address?.trim();

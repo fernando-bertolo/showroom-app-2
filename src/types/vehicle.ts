@@ -68,8 +68,6 @@ export interface Storefront {
   phone: string | null;
   /** Texto livre da configuração da vitrine (opcional). */
   address: string | null;
-  /** Do cadastro da loja: rua, número e bairro ("Rua das Flores, 100 - Centro"). */
-  streetAddress?: string | null;
   /** Do cadastro da loja: cidade, UF e CEP (12345-678). */
   city?: string | null;
   state?: string | null;
