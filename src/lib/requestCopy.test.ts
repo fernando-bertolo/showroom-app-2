@@ -23,16 +23,19 @@ describe("textos de financiamento e venda", () => {
       sellSuccess("Fiat", "Argo", 2020),
     ].join(" | ").toLowerCase();
     for (const p of PROMISES) expect(all, p).not.toContain(p);
+    expect(all).not.toContain("consultor");
   });
 
   it("financiamento: frase completa, com e sem veículo", () => {
     expect(financingSuccess("Fiat Argo")).toBe(
-      "Um consultor vai analisar sua simulação para o Fiat Argo e entrar em contato para apresentar as condições de financiamento.",
+      "A loja vai analisar sua simulação para o Fiat Argo e entrar em contato com as condições de financiamento.",
     );
     expect(financingSuccess("")).not.toContain("para o ");
   });
 
   it("venda: cita o carro", () => {
-    expect(sellSuccess("Fiat", "Argo", 2020)).toContain("seu Fiat Argo 2020");
+    expect(sellSuccess("Fiat", "Argo", 2020)).toBe(
+      "A loja vai analisar seu Fiat Argo 2020 e entrar em contato com uma proposta.",
+    );
   });
 });
