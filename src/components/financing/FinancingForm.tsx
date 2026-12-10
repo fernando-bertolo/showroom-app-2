@@ -22,6 +22,13 @@ import {
   SelectValue,
 } from "@/design-system/primitives/select";
 import { formatCurrencyBRL, waHref } from "@/lib/format";
+import {
+  FINANCING_INTRO,
+  NEXT_STEP_LABEL,
+  NEXT_STEP_VALUE,
+  financingSuccess,
+} from "@/lib/requestCopy";
+import { sendEvent } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import {
   FINANCING_STEP_FIELDS,
@@ -413,6 +420,7 @@ export function FinancingForm({
         body: JSON.stringify(toPayload(values)),
       });
       if (!res.ok) throw new Error(`Falha ao enviar (${res.status})`);
+      sendEvent("CONTACT_FORM", { vehiclePublicId: values.veiculoPublicId || undefined });
       const data = (await res.json()) as { protocol: string };
       setProtocol(data.protocol);
       window.scrollTo(0, 0);
@@ -561,8 +569,7 @@ export function FinancingForm({
           </IconBadge>
           <h1 className="mt-4 text-2xl font-bold tracking-tight">Recebemos sua solicitação</h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Um consultor vai analisar sua simulação{veiculoNome ? ` para o ${veiculoNome}` : ""} e
-            entrar em contato em até 24h úteis com as melhores condições de financiamento.
+            {financingSuccess(veiculoNome)}
           </p>
 
           <div className="mt-6 flex w-full justify-around gap-4 rounded-md bg-muted px-5 py-4 text-sm">
@@ -574,9 +581,9 @@ export function FinancingForm({
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Resposta em
+                {NEXT_STEP_LABEL}
               </div>
-              <div className="mt-0.5 font-bold">até 24h úteis</div>
+              <div className="mt-0.5 font-bold">{NEXT_STEP_VALUE}</div>
             </div>
           </div>
 
@@ -613,8 +620,7 @@ export function FinancingForm({
       <header className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Simule seu financiamento</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Preencha a ficha abaixo e nossa equipe calcula as melhores condições com bancos e
-          financeiras. Sem compromisso e sujeito à análise de crédito.
+          {FINANCING_INTRO}
         </p>
       </header>
 

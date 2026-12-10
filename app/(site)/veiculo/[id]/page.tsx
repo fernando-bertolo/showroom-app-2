@@ -11,14 +11,13 @@ import {
   Fuel,
   Gauge,
   Palette,
-  ShieldCheck,
-  Wrench,
 } from "lucide-react";
 
 import { JsonLd } from "@/components/seo/JsonLd";
+import { VehicleViewTracker } from "@/components/tracking/VehicleViewTracker";
 import { Gallery } from "@/components/vehicle/Gallery";
 import { PriceCard } from "@/components/vehicle/PriceCard";
-import { IconBadge } from "@/design-system/patterns/IconBadge";
+import { StoreGuarantees } from "@/components/vehicle/StoreGuarantees";
 import { Button } from "@/design-system/primitives/button";
 import { Card } from "@/design-system/primitives/card";
 import { getSlug, getStorefront, getVehicle } from "@/lib/api";
@@ -104,44 +103,6 @@ function SpecSheet({ vehicle }: { vehicle: VehicleDetail }) {
   );
 }
 
-function Guarantees() {
-  const items = [
-    {
-      icon: ShieldCheck,
-      variant: "status-available" as const,
-      title: "Garantia de 3 meses",
-      sub: "Motor e câmbio",
-    },
-    {
-      icon: Wrench,
-      variant: "primary" as const,
-      title: "Vistoria cautelar",
-      sub: "Histórico, motor, lataria",
-    },
-    {
-      icon: Banknote,
-      variant: "status-maintenance" as const,
-      title: "Financiamento",
-      sub: "Sujeito à análise do banco",
-    },
-  ];
-  return (
-    <Card className="gap-3 p-5">
-      {items.map((it) => (
-        <div key={it.title} className="flex items-center gap-3 text-sm">
-          <IconBadge variant={it.variant} size="sm">
-            <it.icon />
-          </IconBadge>
-          <div>
-            <p className="font-medium">{it.title}</p>
-            <p className="text-xs text-muted-foreground">{it.sub}</p>
-          </div>
-        </div>
-      ))}
-    </Card>
-  );
-}
-
 export default async function VehicleDetailPage({ params }: PageProps) {
   const { id } = await params;
   const slug = await getSlug();
@@ -161,6 +122,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <JsonLd data={vehicleJsonLd(vehicle, vehicleUrl, origin, description)} />
+      <VehicleViewTracker publicId={vehicle.publicId} />
       <nav
         aria-label="Navegação"
         className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground"
@@ -250,7 +212,10 @@ export default async function VehicleDetailPage({ params }: PageProps) {
               <Banknote /> Simular financiamento
             </Link>
           </Button>
-          <Guarantees />
+          <StoreGuarantees
+            differentials={storefront?.differentials}
+            warrantyMonths={storefront?.warrantyMonths}
+          />
         </aside>
       </div>
     </main>

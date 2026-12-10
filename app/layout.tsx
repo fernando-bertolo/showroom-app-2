@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { getActiveTemplate, getSlug, getStorefront } from "@/lib/api";
+import { isDarkTemplate } from "@/lib/template";
+
 import { AppProviders } from "./providers";
 
 import "@/index.css";
@@ -9,15 +12,14 @@ export const metadata: Metadata = {
   description: "Vitrine pública de veículos.",
 };
 
-/** Aplica o tema salvo antes do primeiro paint (evita flash light→dark). */
-const THEME_BOOTSTRAP = `(function(){try{var t=localStorage.getItem("patio:theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`;
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // O modelo da loja decide claro/escuro no servidor: a classe `dark` vai no
+  // <html> para valer também em portais (drawer, selects).
+  const slug = await getSlug();
+  const storefront = await getStorefront(slug);
+  const dark = isDarkTemplate(await getActiveTemplate(storefront));
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-      </head>
+    <html lang="pt-BR" className={dark ? "dark" : undefined} suppressHydrationWarning>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

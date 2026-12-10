@@ -25,8 +25,7 @@ export function Footer({ storefront }: { storefront: Storefront }) {
               <span className="text-lg font-bold tracking-tight">{storefront.tradeName}</span>
             )}
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Loja de veículos seminovos com procedência garantida. Fale com a equipe e agende uma
-              visita à loja.
+              Confira o estoque e fale direto com a loja.
             </p>
             {storefront.businessHours && (
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">

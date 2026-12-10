@@ -5,14 +5,13 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Heart, Menu, MessageCircle, Moon, Phone, Sun, X } from "lucide-react";
+import { Heart, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { Button } from "@/design-system/primitives/button";
 import { telHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useContact } from "@/stores/contact";
 import { useFavorites } from "@/stores/favorites";
-import { useTheme } from "@/stores/theme";
 
 const NAV = [
   { to: "/", label: "Início", exact: true },
@@ -32,7 +31,6 @@ export function Header({ tradeName, logoUrl, phone }: HeaderProps) {
   const pathname = usePathname();
   const { count } = useFavorites();
   const { openContact } = useContact();
-  const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   // Fecha o menu mobile ao navegar para outra página.
@@ -85,15 +83,6 @@ export function Header({ tradeName, logoUrl, phone }: HeaderProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={theme === "dark" ? "Tema claro" : "Tema escuro"}
-            onClick={toggle}
-          >
-            {theme === "dark" ? <Sun /> : <Moon />}
-          </Button>
-
           <Link
             href="/favoritos"
             aria-label="Favoritos"

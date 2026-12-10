@@ -21,8 +21,7 @@ function HeroContent() {
         Seu próximo carro está aqui
       </h1>
       <p className="mt-4 max-w-lg text-base text-white/80">
-        Seminovos selecionados, vistoriados e com procedência garantida. Visite a loja ou fale com
-        um consultor agora.
+        Confira o estoque e fale direto com a loja.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Button size="lg" asChild>
@@ -36,7 +35,7 @@ function HeroContent() {
           onClick={() => openContact()}
           className="border-white/35 bg-white/10 text-white hover:bg-white/20 hover:text-white"
         >
-          <MessageCircle /> Falar com consultor
+          <MessageCircle /> Falar com a loja
         </Button>
       </div>
     </>

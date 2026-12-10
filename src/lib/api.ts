@@ -3,10 +3,12 @@ import "server-only";
 import { headers } from "next/headers";
 
 import { titleCase } from "@/lib/format";
+import { PREVIEW_TEMPLATE_HEADER, parseTemplateParam, resolveTemplate } from "@/lib/template";
 import { defaultSlug } from "@/lib/tenant";
 
 import type {
   PageResponse,
+  ShowroomTemplate,
   Storefront,
   VehicleDetail,
   VehicleFacets,
@@ -45,6 +47,18 @@ async function fetchJson<T>(path: string): Promise<T | null> {
 /** Configuração pública da vitrine. null = inexistente/inativa/indisponível. */
 export async function getStorefront(slug: string): Promise<Storefront | null> {
   return fetchJson<Storefront>(`/showroom/${encodeURIComponent(slug)}`);
+}
+
+/** Modelo de prévia pedido na URL (?modelo= válido, via middleware), ou null. */
+export async function getPreviewTemplate(): Promise<ShowroomTemplate | null> {
+  const h = await headers();
+  return parseTemplateParam(h.get(PREVIEW_TEMPLATE_HEADER));
+}
+
+/** Modelo em vigor: preview (`?modelo=` via middleware) vence o salvo. */
+export async function getActiveTemplate(storefront: Storefront | null): Promise<ShowroomTemplate> {
+  const h = await headers();
+  return resolveTemplate(storefront?.template, h.get(PREVIEW_TEMPLATE_HEADER));
 }
 
 export type VehicleSort =
