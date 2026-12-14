@@ -132,14 +132,14 @@ export function Footer({ storefront }: { storefront: Storefront }) {
           </span>
           {storefront.planWatermark && (
             <span>
-              Powered by{" "}
+              Criado pela{" "}
               <a
-                href="https://byeauto.com.br"
+                href="https://revintz.com.br"
                 target="_blank"
                 rel="noreferrer"
                 className="font-medium transition-colors hover:text-foreground"
               >
-                BYE Hub
+                Revintz
               </a>
             </span>
           )}
