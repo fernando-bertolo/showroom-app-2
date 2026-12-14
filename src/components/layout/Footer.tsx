@@ -132,7 +132,7 @@ export function Footer({ storefront }: { storefront: Storefront }) {
           </span>
           {storefront.planWatermark && (
             <span>
-              Powered by{" "}
+              Criado pela{" "}
               <a
                 href="https://revintz.com.br"
                 target="_blank"
