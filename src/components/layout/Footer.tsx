@@ -134,12 +134,12 @@ export function Footer({ storefront }: { storefront: Storefront }) {
             <span>
               Powered by{" "}
               <a
-                href="https://byeauto.com.br"
+                href="https://revintz.com.br"
                 target="_blank"
                 rel="noreferrer"
                 className="font-medium transition-colors hover:text-foreground"
               >
-                BYE Hub
+                Revintz
               </a>
             </span>
           )}
