@@ -57,7 +57,7 @@ export interface VehicleDetail extends Omit<VehicleSummary, "coverImage"> {
   images: string[];
 }
 
-export type ShowroomTemplate = "PADRAO" | "NOITE" | "GALERIA" | "LOJA";
+export type ShowroomTemplate = "PADRAO" | "MODERNO" | "PREMIUM" | "CLARO" | "IMPACTO";
 
 export type ShowroomDifferential =
   | "ACEITA_TROCA"

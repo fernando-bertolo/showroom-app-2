@@ -57,5 +57,7 @@ export function buildSkinCss(
   }
 
   if (vars.length === 0) return null;
-  return `:root, .dark {\n  ${vars.join("\n  ")}\n}`;
+  // `:root[data-modelo]` vence o tema do modelo (`html[data-modelo="…"]`):
+  // a cor da loja substitui a cor de destaque de qualquer modelo.
+  return `:root, :root[data-modelo], .dark {\n  ${vars.join("\n  ")}\n}`;
 }

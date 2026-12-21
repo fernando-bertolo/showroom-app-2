@@ -4,24 +4,24 @@ import { withPreviewParam } from "./previewLink";
 
 describe("withPreviewParam", () => {
   it("acrescenta o modelo a um caminho simples", () => {
-    expect(withPreviewParam("/", "NOITE")).toBe("/?modelo=NOITE");
-    expect(withPreviewParam("/estoque", "NOITE")).toBe("/estoque?modelo=NOITE");
+    expect(withPreviewParam("/", "PREMIUM")).toBe("/?modelo=PREMIUM");
+    expect(withPreviewParam("/estoque", "PREMIUM")).toBe("/estoque?modelo=PREMIUM");
   });
 
   it("preserva a query existente", () => {
-    expect(withPreviewParam("/estoque?brand=Fiat&page=2", "LOJA")).toBe(
-      "/estoque?brand=Fiat&page=2&modelo=LOJA",
+    expect(withPreviewParam("/estoque?brand=Fiat&page=2", "CLARO")).toBe(
+      "/estoque?brand=Fiat&page=2&modelo=CLARO",
     );
   });
 
   it("preserva o hash, com ou sem query", () => {
-    expect(withPreviewParam("/veiculo/1#fotos", "GALERIA")).toBe("/veiculo/1?modelo=GALERIA#fotos");
-    expect(withPreviewParam("/estoque?a=1#x", "GALERIA")).toBe("/estoque?a=1&modelo=GALERIA#x");
+    expect(withPreviewParam("/veiculo/1#fotos", "IMPACTO")).toBe("/veiculo/1?modelo=IMPACTO#fotos");
+    expect(withPreviewParam("/estoque?a=1#x", "IMPACTO")).toBe("/estoque?a=1&modelo=IMPACTO#x");
   });
 
   it("não mexe em quem já tem modelo", () => {
-    expect(withPreviewParam("/?modelo=LOJA", "NOITE")).toBe("/?modelo=LOJA");
-    expect(withPreviewParam("/estoque?x=1&modelo=PADRAO#h", "NOITE")).toBe(
+    expect(withPreviewParam("/?modelo=CLARO", "PREMIUM")).toBe("/?modelo=CLARO");
+    expect(withPreviewParam("/estoque?x=1&modelo=PADRAO#h", "PREMIUM")).toBe(
       "/estoque?x=1&modelo=PADRAO#h",
     );
   });
@@ -37,7 +37,7 @@ describe("withPreviewParam", () => {
       "#topo",
       "",
     ]) {
-      expect(withPreviewParam(href, "NOITE")).toBe(href);
+      expect(withPreviewParam(href, "PREMIUM")).toBe(href);
     }
   });
 });

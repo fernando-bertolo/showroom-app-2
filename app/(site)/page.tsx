@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
-import { HomeGaleria } from "@/components/templates/HomeGaleria";
-import { HomeLoja } from "@/components/templates/HomeLoja";
-import { HomeNoite } from "@/components/templates/HomeNoite";
-import { HomePadrao } from "@/components/templates/HomePadrao";
+import { modelParts } from "@/components/models";
 import {
   getActiveTemplate,
   getSlug,
@@ -30,9 +27,6 @@ const EMPTY_STOREFRONT: Storefront = {
   planWatermark: false,
 };
 
-/** Quantos carros cada modelo mostra na página inicial. */
-const HOME_SIZE = { PADRAO: 3, NOITE: 7, GALERIA: 6, LOJA: 6 } as const;
-
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
@@ -41,10 +35,10 @@ export default async function LandingPage() {
   const slug = await getSlug();
   const storefront = await getStorefront(slug);
   const template = await getActiveTemplate(storefront);
-  // Só a Loja usa as facetas (busca por marca, modelo e ano).
+  const { Home, homeSize, usesFacets } = modelParts(template);
   const [list, facets] = await Promise.all([
-    getVehicles(slug, { size: HOME_SIZE[template], page: 0 }),
-    template === "LOJA" ? getVehicleFacets(slug) : Promise.resolve(null),
+    getVehicles(slug, { size: homeSize, page: 0 }),
+    usesFacets ? getVehicleFacets(slug) : Promise.resolve(null),
   ]);
 
   const props: HomeProps = {
@@ -54,14 +48,5 @@ export default async function LandingPage() {
     facets,
   };
 
-  switch (template) {
-    case "NOITE":
-      return <HomeNoite {...props} />;
-    case "GALERIA":
-      return <HomeGaleria {...props} />;
-    case "LOJA":
-      return <HomeLoja {...props} />;
-    default:
-      return <HomePadrao {...props} />;
-  }
+  return <Home {...props} />;
 }

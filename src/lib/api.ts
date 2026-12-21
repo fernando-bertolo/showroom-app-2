@@ -2,7 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 
-import { titleCase } from "@/lib/format";
+import { externalUrl, titleCase } from "@/lib/format";
 import { PREVIEW_TEMPLATE_HEADER, parseTemplateParam, resolveTemplate } from "@/lib/template";
 import { defaultSlug } from "@/lib/tenant";
 
@@ -46,7 +46,14 @@ async function fetchJson<T>(path: string): Promise<T | null> {
 
 /** Configuração pública da vitrine. null = inexistente/inativa/indisponível. */
 export async function getStorefront(slug: string): Promise<Storefront | null> {
-  return fetchJson<Storefront>(`/showroom/${encodeURIComponent(slug)}`);
+  const storefront = await fetchJson<Storefront>(`/showroom/${encodeURIComponent(slug)}`);
+  if (!storefront) return null;
+  // A API guarda o texto como a loja digitou ("instagram.com/loja"): sem isto o link vira relativo.
+  return {
+    ...storefront,
+    instagramUrl: externalUrl(storefront.instagramUrl),
+    facebookUrl: externalUrl(storefront.facebookUrl),
+  };
 }
 
 /** Modelo de prévia pedido na URL (?modelo= válido, via middleware), ou null. */

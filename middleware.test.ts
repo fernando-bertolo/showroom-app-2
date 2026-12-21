@@ -15,9 +15,16 @@ function req(url: string, headers?: Record<string, string>) {
 
 describe("middleware: x-preview-template", () => {
   it("?modelo válido (caixa mista) é repassado em maiúsculo", async () => {
-    const res = await middleware(req("http://carstock-sp.localhost:3001/?modelo=Noite"));
-    expect(forwarded(res, "x-preview-template")).toBe("NOITE");
+    const res = await middleware(req("http://carstock-sp.localhost:3001/?modelo=Premium"));
+    expect(forwarded(res, "x-preview-template")).toBe("PREMIUM");
     expect(forwarded(res, "x-branch-slug")).toBe("carstock-sp");
+  });
+
+  it("?modelo de um modelo que saiu (noite, galeria, loja) não passa adiante", async () => {
+    for (const old of ["noite", "galeria", "loja"]) {
+      const res = await middleware(req(`http://carstock-sp.localhost:3001/?modelo=${old}`));
+      expect(forwarded(res, "x-preview-template")).toBeNull();
+    }
   });
 
   it("?modelo inválido não passa adiante", async () => {
@@ -27,14 +34,14 @@ describe("middleware: x-preview-template", () => {
 
   it("cabeçalho vindo do cliente sem ?modelo é descartado", async () => {
     const res = await middleware(
-      req("http://carstock-sp.localhost:3001/", { "x-preview-template": "NOITE" }),
+      req("http://carstock-sp.localhost:3001/", { "x-preview-template": "PREMIUM" }),
     );
     expect(forwarded(res, "x-preview-template")).toBeNull();
   });
 
   it("cabeçalho do cliente não vale com ?modelo inválido", async () => {
     const res = await middleware(
-      req("http://carstock-sp.localhost:3001/?modelo=xyz", { "x-preview-template": "NOITE" }),
+      req("http://carstock-sp.localhost:3001/?modelo=xyz", { "x-preview-template": "PREMIUM" }),
     );
     expect(forwarded(res, "x-preview-template")).toBeNull();
   });

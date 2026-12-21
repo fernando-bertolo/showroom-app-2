@@ -34,13 +34,13 @@ function render(template: ShowroomTemplate) {
 }
 
 describe("VehicleCard", () => {
-  it("muda de variante conforme o modelo", () => {
-    const padrao = render("PADRAO");
-    const galeria = render("GALERIA");
-    expect(galeria).not.toBe(padrao);
-    expect(galeria).toContain('data-variant="galeria"');
-    expect(padrao).toContain('data-variant="padrao"');
-    expect(render("LOJA")).toContain('data-variant="loja"');
-    expect(render("NOITE")).toContain('data-variant="noite"');
+  it("cada modelo tem o seu card", () => {
+    for (const template of ["PADRAO", "MODERNO", "PREMIUM", "CLARO", "IMPACTO"] as const) {
+      const html = render(template);
+      expect(html).toContain(`data-variant="${template.toLowerCase()}"`);
+      expect(html).toContain('href="/veiculo/abc"');
+      expect(html).toContain("Fiat");
+      expect(html).toContain("Argo");
+    }
   });
 });

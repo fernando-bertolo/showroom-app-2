@@ -1,0 +1,71 @@
+/* Tema do modelo premium: só vale com <html data-modelo="premium">.
+ * Único modelo escuro: o <html> também recebe `.dark`, mas este seletor tem
+ * especificidade maior, então todos os tokens escuros do design ficam aqui.
+ * A cor da loja (`lib/skin.ts`) ainda vence `--primary` e afins. */
+html[data-modelo="premium"] {
+  color-scheme: dark;
+
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --radius: 0.375rem; /* 6px: cards; sm = 2px (botões), md = 4px (fotos, campos) */
+
+  --background: #0b0b0c;
+  --foreground: #f2efe9;
+
+  --card: #151517;
+  --card-foreground: #f2efe9;
+
+  --popover: #151517;
+  --popover-foreground: #f2efe9;
+
+  /* Dourado do design: padrão do destaque (a cor da loja substitui). */
+  --primary: #c9a45c;
+  --primary-foreground: #0b0b0c;
+  --ring: #c9a45c;
+
+  --secondary: #1f1f22;
+  --secondary-foreground: #f2efe9;
+
+  --muted: #1f1f22;
+  --muted-foreground: #a8a39a;
+  /* Texto corrido mais claro que o muted (parágrafos do topo e da loja). */
+  --premium-soft: #d6d1c8;
+
+  --accent: #1f1f22;
+  --accent-foreground: #f2efe9;
+
+  --destructive: oklch(0.7 0.21 25);
+  --border: #2a2a2d;
+  /* Um pouco mais claro que a borda: campos e selects precisam aparecer no fundo escuro. */
+  --input: #3a3a3e;
+
+  --sidebar: #151517;
+  --sidebar-foreground: #f2efe9;
+  --sidebar-primary: #c9a45c;
+  --sidebar-primary-foreground: #0b0b0c;
+  --sidebar-accent: #1f1f22;
+  --sidebar-accent-foreground: #f2efe9;
+  --sidebar-border: #2a2a2d;
+  --sidebar-ring: #c9a45c;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Destaque usado como texto/contorno sobre o fundo escuro. Com a cor da loja
+ * (que pode ser escura), clareia até ter contraste; o dourado padrão quase não muda. */
+html[data-modelo="premium"] {
+  --premium-accent: var(--primary);
+}
+@supports (color: oklch(from red l c h)) {
+  html[data-modelo="premium"] {
+    --premium-accent: oklch(from var(--primary) max(l, 0.76) c h);
+  }
+}
+
+/* Títulos das páginas compartilhadas (estoque, ficha, financiamento...) na fonte do modelo.
+ * Em `base`: utilitários de peso/tamanho dos componentes continuam valendo. */
+@layer base {
+  html[data-modelo="premium"] :where(h1, h2) {
+    font-family: var(--font-display);
+  }
+}

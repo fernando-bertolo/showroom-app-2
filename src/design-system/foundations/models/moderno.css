@@ -1,0 +1,60 @@
+/* Tema do modelo moderno: só vale com <html data-modelo="moderno">.
+   Corpo claro (#F6F7F9), cabeçalho/hero/rodapé quase pretos (#0B0F14),
+   destaque laranja (#F26B1D) e títulos em Space Grotesk. A cor da loja
+   (`lib/skin.ts`) substitui o --primary; os tons derivados abaixo seguem ela. */
+html[data-modelo="moderno"] {
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --radius: 0.75rem;
+
+  --background: #f6f7f9;
+  --foreground: #0b0f14;
+
+  --card: #ffffff;
+  --card-foreground: #0b0f14;
+
+  --popover: #ffffff;
+  --popover-foreground: #0b0f14;
+
+  --primary: #f26b1d;
+  --primary-foreground: #0b0f14;
+
+  --secondary: #f1f3f6;
+  --secondary-foreground: #3a4250;
+
+  --muted: #f1f3f6;
+  --muted-foreground: #5b6472;
+
+  --accent: #eef0f3;
+  --accent-foreground: #0b0f14;
+
+  --border: #e3e6eb;
+  --input: #d5dae1;
+  --ring: #f26b1d;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b0f14;
+  --sidebar-primary: #f26b1d;
+  --sidebar-primary-foreground: #0b0f14;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #0b0f14;
+  --sidebar-border: #e3e6eb;
+  --sidebar-ring: #f26b1d;
+
+  /* Superfícies escuras (cabeçalho, hero, rodapé, card de financiamento). */
+  --moderno-night: #0b0f14;
+  --moderno-night-2: #1a212b;
+  --moderno-night-line: #3a4250;
+  --moderno-night-muted: #c9ced6;
+
+  /* Destaque em texto sobre fundo claro (o laranja puro não tem contraste)
+     e fundo suave dos ícones: derivados da cor de destaque em vigor. */
+  --moderno-ink: color-mix(in oklab, var(--primary) 72%, #000);
+  --moderno-tint: color-mix(in oklab, var(--primary) 14%, #fff);
+}
+
+@layer base {
+  html[data-modelo="moderno"] :where(h1, h2, h3) {
+    font-family: var(--font-display);
+  }
+}
