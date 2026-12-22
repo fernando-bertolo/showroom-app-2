@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { MAX_INSTALLMENTS, moneyText, shortText } from "./limits";
+import { phoneText } from "./phone";
 
-const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
 const cpfRegex = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
 
 const opt = () => z.string().trim().optional();
@@ -61,11 +61,7 @@ export const financingFormSchema = z.object({
   tipoResidencia: opt(),
   telefoneResidencial: opt(),
   tipoTelefone: opt(),
-  celular: z
-    .string()
-    .trim()
-    .min(1, "Informe seu celular (WhatsApp)")
-    .regex(phoneRegex, "Telefone inválido, ex: (11) 99999-9999"),
+  celular: phoneText("Informe seu celular (WhatsApp)"),
   telefoneRecado: opt(),
 
   // Passo 3 — Dados Profissionais

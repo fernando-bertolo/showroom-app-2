@@ -83,3 +83,61 @@ describe("limites dos formulários iguais aos da API", () => {
     expect(messageFor(sellFormSchema.safeParse({ ...sell, [field]: value }), field)).toBe(message);
   });
 });
+
+describe("telefone dos pedidos", () => {
+  const phoneOf = {
+    interesse: (v: string) => leadFormSchema.safeParse({ ...lead, phone: v }),
+    financiamento: (v: string) => financingFormSchema.safeParse({ ...financing, celular: v }),
+    venda: (v: string) => sellFormSchema.safeParse({ ...sell, telefone: v }),
+  };
+  const field = { interesse: "phone", financiamento: "celular", venda: "telefone" } as const;
+  const forms = ["interesse", "financiamento", "venda"] as const;
+
+  it.each([
+    ["(11) 98888-7777", "(11) 98888-7777"],
+    ["11988887777", "(11) 98888-7777"],
+    ["+55 11 98888-7777", "(11) 98888-7777"],
+    ["+55 (11) 98888-7777", "(11) 98888-7777"],
+    ["5511988887777", "(11) 98888-7777"],
+    ["11 9 8888-7777", "(11) 98888-7777"],
+    ["1133334444", "(11) 3333-4444"],
+    ["+55 11 3333-4444", "(11) 3333-4444"],
+    // 55 também é DDD (Santa Maria, RS).
+    ["55 99999-8888", "(55) 99999-8888"],
+    ["+55 55 99999-8888", "(55) 99999-8888"],
+  ])("aceita %s", (typed, sent) => {
+    for (const form of forms) {
+      const result = phoneOf[form](typed);
+      expect((result.data as Record<string, unknown> | undefined)?.[field[form]]).toBe(sent);
+    }
+  });
+
+  it.each([
+    "00000000000",
+    "0000000000",
+    "11111111111",
+    "01988887777",
+    "10988887777",
+    "119888877778",
+    "+1 415 555 2671",
+    "11 98888-7777 ramal 2",
+  ])("recusa %s", (typed) => {
+    for (const form of forms) {
+      expect(messageFor(phoneOf[form](typed), field[form])).toBe(
+        "Telefone inválido, ex: (11) 99999-9999",
+      );
+    }
+  });
+});
+
+describe("venda: escolhas obrigatórias", () => {
+  it.each([
+    ["cambio", "Escolha o câmbio"],
+    ["estado", "Escolha o estado geral"],
+    ["unicoDono", "Informe se é único dono"],
+    ["docOk", "Informe a situação da documentação"],
+  ])("%s sem escolha tem mensagem em português", (name, message) => {
+    const result = sellFormSchema.safeParse({ ...sell, [name]: undefined });
+    expect(messageFor(result, name)).toBe(message);
+  });
+});

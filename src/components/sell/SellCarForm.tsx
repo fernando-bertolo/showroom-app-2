@@ -127,7 +127,7 @@ function PillRadio({
 }
 
 /** Monta o body do POST /showroom/{slug}/sell-offers a partir do wizard. */
-function toPayload(values: SellFormValues): SellOfferPayload {
+export function toPayload(values: SellFormValues): SellOfferPayload {
   const notes = [
     `Câmbio: ${values.cambio}`,
     `Estado geral: ${ESTADO_LABELS[values.estado] ?? values.estado}`,

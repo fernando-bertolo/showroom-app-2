@@ -1,15 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { nonNegativeNumber, positiveNumber } from "@/lib/requestNumbers";
 import { resolveSlug } from "@/lib/tenant";
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:8080/api/v1";
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function optionalNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /** Proxy same-origin para POST /showroom/{slug}/financing-requests (zero CORS). */
@@ -42,12 +39,12 @@ export async function POST(request: NextRequest) {
     customerEmail,
     birthDate: optionalString(body.birthDate),
     occupation: optionalString(body.occupation),
-    monthlyIncome: optionalNumber(body.monthlyIncome),
+    monthlyIncome: nonNegativeNumber(body.monthlyIncome),
     vehiclePublicId: optionalString(body.vehiclePublicId),
     vehicleName: optionalString(body.vehicleName),
-    vehiclePrice: optionalNumber(body.vehiclePrice),
-    downPayment: optionalNumber(body.downPayment),
-    installments: optionalNumber(body.installments),
+    vehiclePrice: positiveNumber(body.vehiclePrice),
+    downPayment: nonNegativeNumber(body.downPayment),
+    installments: positiveNumber(body.installments),
     notes: optionalString(body.notes),
     details:
       typeof body.details === "object" && body.details !== null ? body.details : undefined,

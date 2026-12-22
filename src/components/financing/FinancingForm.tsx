@@ -261,10 +261,10 @@ function StepIndicator({ step }: { step: number }) {
   );
 }
 
+/** Valor digitado com máscara ("10.000"); zero é resposta, em branco não. */
 function digits(value?: string): number | undefined {
-  if (!value) return undefined;
-  const n = Number(value.replace(/\D/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
+  const onlyDigits = value?.replace(/\D/g, "");
+  return onlyDigits ? Number(onlyDigits) : undefined;
 }
 
 /** Remove campos vazios; retorna undefined se a seção ficar vazia. */
@@ -278,7 +278,7 @@ function clean(obj: Record<string, string | undefined>): Record<string, string> 
 }
 
 /** Monta o body do POST /showroom/{slug}/financing-requests a partir do wizard. */
-function toPayload(v: FinancingFormValues): FinancingRequestPayload {
+export function toPayload(v: FinancingFormValues): FinancingRequestPayload {
   const details: Record<string, Record<string, string>> = {};
 
   const pessoais = clean({
@@ -347,7 +347,8 @@ function toPayload(v: FinancingFormValues): FinancingRequestPayload {
     monthlyIncome: digits(v.rendaMensal),
     vehiclePublicId: v.veiculoPublicId || undefined,
     vehicleName: v.veiculoNome?.slice(0, MAX_VEHICLE_NAME) || undefined,
-    vehiclePrice: digits(v.veiculoValor),
+    // Vem do estoque, não do teclado: "59900.5" tem ponto decimal.
+    vehiclePrice: Number(v.veiculoValor) || undefined,
     downPayment: digits(v.entrada),
     installments: v.parcelas ? Number(v.parcelas) : undefined,
     notes: v.observacoes || undefined,

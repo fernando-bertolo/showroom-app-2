@@ -1,13 +1,12 @@
 import { z } from "zod";
 
 import { MAX_YEAR, MIN_YEAR, mileageText, moneyText, shortText } from "./limits";
+import { phoneText } from "./phone";
 
-const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
-
-export const cambioSellSchema = z.enum(["Manual", "Automático", "CVT", "Automatizado"]);
-export const estadoSchema = z.enum(["excelente", "bom", "regular", "ruim"]);
-export const simNaoSchema = z.enum(["sim", "nao"]);
-export const docSchema = z.enum(["sim", "parcial", "nao"]);
+export const cambioSellSchema = z.enum(["Manual", "Automático", "CVT", "Automatizado"], "Escolha o câmbio");
+export const estadoSchema = z.enum(["excelente", "bom", "regular", "ruim"], "Escolha o estado geral");
+export const simNaoSchema = z.enum(["sim", "nao"], "Informe se é único dono");
+export const docSchema = z.enum(["sim", "parcial", "nao"], "Informe a situação da documentação");
 
 export const sellFormSchema = z.object({
   // Passo 1 — sobre o veículo
@@ -29,11 +28,7 @@ export const sellFormSchema = z.object({
   precoDesejado: moneyText().optional(),
   // Passo 4 — contato
   nome: shortText().min(2, "Informe seu nome"),
-  telefone: z
-    .string()
-    .trim()
-    .min(1, "Informe seu telefone")
-    .regex(phoneRegex, "Telefone inválido, ex: (11) 99999-9999"),
+  telefone: phoneText(),
   email: z.union([z.string().trim().email("E-mail inválido"), z.literal("")]).optional(),
   cidade: shortText().min(1, "Informe a cidade"),
   /** Honeypot — campo oculto que humano não preenche. */
