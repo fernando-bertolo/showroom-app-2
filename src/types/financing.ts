@@ -1,13 +1,18 @@
 import { z } from "zod";
 
 import { MAX_INSTALLMENTS, moneyText, shortText } from "./limits";
+import { birthDateText, cpfText } from "./person";
 import { phoneText } from "./phone";
-
-const cpfRegex = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
 
 const opt = () => z.string().trim().optional();
 
-export const financingFormSchema = z.object({
+/** Sem preço do veículo não há o que comparar. */
+function isDownPaymentBelowPrice(entrada: string, veiculoValor?: string): boolean {
+  const price = Number(veiculoValor);
+  return !price || Number(entrada.replace(/\D/g, "")) < price;
+}
+
+const financingFields = z.object({
   // Passo 1 — veículo de interesse (selecionado do estoque) + simulação
   veiculoPublicId: z.string().trim().min(1, "Selecione o veículo de interesse"),
   veiculoNome: opt(),
@@ -25,19 +30,12 @@ export const financingFormSchema = z.object({
 
   // Passo 2 — Dados Pessoais
   nome: shortText().min(2, "Informe seu nome completo"),
-  cpf: z
-    .string()
-    .trim()
-    .min(1, "Informe seu CPF")
-    .regex(cpfRegex, "CPF inválido, ex: 123.456.789-00"),
+  cpf: cpfText(),
   rgNumero: opt(),
   rgOrgao: opt(),
   rgUf: opt(),
   rgDataEmissao: opt(),
-  nascimento: z
-    .string()
-    .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
+  nascimento: birthDateText(),
   nacionalidade: opt(),
   naturalidadeCidade: opt(),
   naturalidadeUf: opt(),
@@ -91,6 +89,17 @@ export const financingFormSchema = z.object({
   /** Honeypot — campo oculto que humano não preenche. */
   website: z.string().optional(),
 });
+
+export const financingFormSchema = financingFields.refine(
+  (v) => isDownPaymentBelowPrice(v.entrada, v.veiculoValor),
+  {
+    path: ["entrada"],
+    message: "A entrada precisa ser menor que o valor do veículo",
+    // Sem isto o zod só compara com a ficha inteira válida, e o aviso não sairia no passo 1.
+    when: ({ value }) =>
+      financingFields.pick({ entrada: true, veiculoValor: true }).safeParse(value).success,
+  },
+);
 
 export type FinancingFormValues = z.infer<typeof financingFormSchema>;
 

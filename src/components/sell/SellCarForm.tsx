@@ -11,6 +11,7 @@ import { useForm, type Path } from "react-hook-form";
 
 import { Field } from "@/components/form/Field";
 import { keepFieldFocus, useRevalidateOnChange } from "@/components/form/stepForm";
+import { singleFlight } from "@/components/form/singleFlight";
 import { IconBadge } from "@/design-system/patterns/IconBadge";
 import { Button } from "@/design-system/primitives/button";
 import { Card } from "@/design-system/primitives/card";
@@ -161,6 +162,7 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
   const [step, setStep] = React.useState(1);
   const [protocol, setProtocol] = React.useState<string | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [once] = React.useState(singleFlight);
 
   const form = useForm<SellFormValues>({
     resolver: zodResolver(sellFormSchema),
@@ -215,8 +217,13 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
     if (step < TOTAL) {
       setStep((s) => s + 1);
     } else {
-      void handleSubmit(onSubmit)();
+      await handleSubmit(onSubmit)();
     }
+  };
+
+  // O segundo clique de um duplo clique cairia no botão do passo seguinte (ou no de enviar).
+  const handleNext = (event: React.MouseEvent) => {
+    if (event.detail <= 1) void once(next);
   };
 
   const prev = () => {
@@ -468,7 +475,7 @@ export function SellCarForm({ whatsapp }: { whatsapp: string | null }) {
         <span className="num text-xs text-muted-foreground">
           Passo {step} de {TOTAL}
         </span>
-        <Button onMouseDown={keepFieldFocus} onClick={next} disabled={isSubmitting}>
+        <Button onMouseDown={keepFieldFocus} onClick={handleNext} disabled={isSubmitting}>
           {step === TOTAL ? (isSubmitting ? "Enviando..." : "Enviar solicitação") : "Continuar"}
           {step !== TOTAL && <ChevronRight />}
         </Button>

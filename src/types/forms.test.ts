@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { leadFormSchema } from "./contact";
 import { financingFormSchema } from "./financing";
@@ -139,5 +139,73 @@ describe("venda: escolhas obrigatórias", () => {
   ])("%s sem escolha tem mensagem em português", (name, message) => {
     const result = sellFormSchema.safeParse({ ...sell, [name]: undefined });
     expect(messageFor(result, name)).toBe(message);
+  });
+});
+
+describe("financiamento: dados impossíveis", () => {
+  const check = (values: object, name: string) =>
+    messageFor(financingFormSchema.safeParse({ ...financing, ...values }), name);
+
+  it.each(["529.982.247-25", "52998224725", "111.444.777-35"])("aceita o CPF %s", (cpf) => {
+    expect(check({ cpf }, "cpf")).toBeUndefined();
+  });
+
+  it.each(["111.111.111-11", "000.000.000-00", "529.982.247-26", "123.456.789-00"])(
+    "recusa o CPF %s",
+    (cpf) => {
+      expect(check({ cpf }, "cpf")).toBe("CPF inválido, confira os números");
+    },
+  );
+
+  describe("nascimento", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 22, 12));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each(["2008-12-22", "1990-05-10", "1930-01-01", "1992-02-29"])("aceita %s", (nascimento) => {
+      expect(check({ nascimento }, "nascimento")).toBeUndefined();
+    });
+
+    it.each([
+      ["2030-01-01", "Data inválida"],
+      ["2026-12-23", "Data inválida"],
+      ["1899-12-31", "Data inválida"],
+      ["1990-02-30", "Data inválida"],
+      ["", "Data inválida"],
+      ["2008-12-23", "É preciso ter 18 anos ou mais"],
+      ["2025-06-01", "É preciso ter 18 anos ou mais"],
+    ])("recusa %j", (nascimento, message) => {
+      expect(check({ nascimento }, "nascimento")).toBe(message);
+    });
+  });
+
+  describe("entrada", () => {
+    const MESSAGE = "A entrada precisa ser menor que o valor do veículo";
+
+    it.each([
+      ["0", "59900"],
+      ["59.899", "59900"],
+      ["59.900", "59900.5"],
+      ["99.999", ""],
+    ])("aceita %s para um carro de %j", (entrada, veiculoValor) => {
+      expect(check({ entrada, veiculoValor }, "entrada")).toBeUndefined();
+    });
+
+    it.each([
+      ["59.900", "59900"],
+      ["80.000", "59900"],
+    ])("recusa %s para um carro de %s", (entrada, veiculoValor) => {
+      expect(check({ entrada, veiculoValor }, "entrada")).toBe(MESSAGE);
+    });
+
+    it("avisa já no passo 1, com o resto da ficha em branco", () => {
+      const step1 = { veiculoPublicId: "carro-1", veiculoValor: "59900", entrada: "80.000" };
+      const blank = { parcelas: "48", nome: "", cpf: "", nascimento: "", celular: "", rendaMensal: "" };
+      expect(messageFor(financingFormSchema.safeParse({ ...step1, ...blank }), "entrada")).toBe(MESSAGE);
+    });
   });
 });

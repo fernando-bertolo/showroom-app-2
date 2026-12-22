@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Field } from "@/components/form/Field";
+import { singleFlight } from "@/components/form/singleFlight";
 import { IconBadge } from "@/design-system/patterns/IconBadge";
 import { Button } from "@/design-system/primitives/button";
 import { Input } from "@/design-system/primitives/input";
@@ -53,6 +54,7 @@ export function LeadForm({
 }: LeadFormProps) {
   const [protocol, setProtocol] = React.useState<string | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [once] = React.useState(singleFlight);
 
   const {
     register,
@@ -63,7 +65,7 @@ export function LeadForm({
     defaultValues: { name: "", phone: "", email: "", message: defaultMessage, website: "" },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
+  const send = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
       const result = await postLead({
@@ -80,6 +82,10 @@ export function LeadForm({
       setSubmitError("Não foi possível enviar agora. Tente novamente em instantes.");
     }
   });
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void once(() => send(event));
+  };
 
   if (protocol) {
     return (

@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 
 import { postLead } from "@/components/contact/LeadForm";
 import { Field } from "@/components/form/Field";
+import { singleFlight } from "@/components/form/singleFlight";
 import { VehiclePhoto } from "@/components/vehicle/VehiclePhoto";
 import { Button } from "@/design-system/primitives/button";
 import { Input } from "@/design-system/primitives/input";
@@ -26,6 +27,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
   const { open, vehicle, closeContact } = useContact();
   const { notify } = useToast();
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [once] = React.useState(singleFlight);
 
   const defaultMessage = vehicle ? `Olá! Tenho interesse no ${vehicle.name}.` : "";
 
@@ -65,7 +67,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
 
   if (!open) return null;
 
-  const onSubmit = handleSubmit(async (values) => {
+  const send = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
       const result = await postLead({
@@ -83,6 +85,10 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
       setSubmitError("Não foi possível enviar agora. Tente novamente em instantes.");
     }
   });
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void once(() => send(event));
+  };
 
   return (
     <div className="fixed inset-0 z-50">
