@@ -235,7 +235,7 @@ function StepIndicator({ step }: { step: number }) {
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
                   done && "border-primary bg-primary text-primary-foreground",
-                  current && "border-primary text-primary",
+                  current && "border-primary text-primary-ink",
                   !done && !current && "border-border text-muted-foreground",
                 )}
               >

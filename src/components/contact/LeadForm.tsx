@@ -96,7 +96,7 @@ export function LeadForm({
         <div>
           <p className="font-semibold">Mensagem enviada!</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            A loja vai entrar em contato em breve.
+            A loja entra em contato com você.
           </p>
         </div>
         <div className="num rounded-md bg-muted px-4 py-2 text-sm">

@@ -50,6 +50,7 @@ html[data-modelo="moderno"] {
   /* Destaque em texto sobre fundo claro (o laranja puro não tem contraste)
      e fundo suave dos ícones: derivados da cor de destaque em vigor. */
   --moderno-ink: color-mix(in oklab, var(--primary) 72%, #000);
+  --primary-ink: var(--moderno-ink);
   --moderno-tint: color-mix(in oklab, var(--primary) 14%, #fff);
 }
 

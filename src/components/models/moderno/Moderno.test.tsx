@@ -180,7 +180,15 @@ describe("modelo Moderno", () => {
 
   describe("cabeçalho", () => {
     it("tem a navegação, favoritos, contato e marca a página ativa", () => {
-      const html = wrap(<Header storefront={{ ...baseStorefront, phone: "(19) 3441-0000" }} />);
+      const html = wrap(
+        <Header
+          storefront={{
+            ...baseStorefront,
+            phone: "(19) 3441-0000",
+            differentials: ["FINANCIAMENTO"],
+          }}
+        />,
+      );
       for (const href of ["/", "/estoque", "/financiamento", "/vender", "/onde-estamos", "/favoritos"]) {
         expect(html).toContain(`href="${href}"`);
       }

@@ -33,35 +33,39 @@ export function HomePadrao({ storefront, total, vehicles }: HomeProps) {
     <div>
       <HomeHero bannerUrl={storefront.bannerUrl ?? null} tradeName={storefront.tradeName} />
 
-      {/* Faixa: número de carros + até 3 diferenciais */}
-      <div data-home-strip="" className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:gap-x-10 lg:px-8">
-          <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:size-12 sm:rounded-2xl">
-              <Car className="size-5" />
-            </span>
-            <div>
-              <div className="num text-lg font-bold tracking-tight sm:text-2xl">
-                {formatNumber(total)}
+      {/* Faixa: número de carros (se houver) + até 3 diferenciais */}
+      {(total > 0 || stripItems.length > 0) && (
+        <div data-home-strip="" className="bg-primary text-primary-foreground">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:gap-x-10 lg:px-8">
+            {total > 0 && (
+              <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:size-12 sm:rounded-2xl">
+                  <Car className="size-5" />
+                </span>
+                <div>
+                  <div className="num text-lg font-bold tracking-tight sm:text-2xl">
+                    {formatNumber(total)}
+                  </div>
+                  <div className="text-xs text-primary-foreground/80 sm:text-sm">
+                    {total === 1 ? "veículo em estoque" : "veículos em estoque"}
+                  </div>
+                </div>
               </div>
-              <div className="text-xs text-primary-foreground/80 sm:text-sm">
-                {total === 1 ? "veículo em estoque" : "veículos em estoque"}
+            )}
+            {stripItems.map((item) => (
+              <div
+                key={item.code}
+                className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:size-12 sm:rounded-2xl">
+                  <item.icon className="size-5" />
+                </span>
+                <div className="text-lg font-bold tracking-tight sm:text-2xl">{item.title}</div>
               </div>
-            </div>
+            ))}
           </div>
-          {stripItems.map((item) => (
-            <div
-              key={item.code}
-              className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:size-12 sm:rounded-2xl">
-                <item.icon className="size-5" />
-              </span>
-              <div className="text-lg font-bold tracking-tight sm:text-2xl">{item.title}</div>
-            </div>
-          ))}
         </div>
-      </div>
+      )}
 
       {/* Sobre a loja e diferenciais: só o que a loja preencheu */}
       {(hasAbout || items.length > 0) && (
@@ -103,7 +107,7 @@ export function HomePadrao({ storefront, total, vehicles }: HomeProps) {
             </div>
             <Button variant="outline" asChild>
               <Link href="/estoque">
-                Ver todos os {total > 0 ? formatNumber(total) : ""} disponíveis
+                {total > 1 ? `Ver todos os ${formatNumber(total)} disponíveis` : "Ver o estoque"}
                 <ArrowRight />
               </Link>
             </Button>

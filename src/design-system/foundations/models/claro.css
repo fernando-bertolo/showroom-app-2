@@ -42,8 +42,8 @@ html[data-modelo="claro"] {
   --sidebar-ring: var(--ring);
 
   /* Só deste modelo: botão de contato (verde) e rodapé escuro. */
-  --claro-contact: #16a34a;
-  --claro-contact-hover: #15803d;
+  --claro-contact: #15803d;
+  --claro-contact-hover: #166534;
   --claro-footer: #0f172a;
   --claro-footer-foreground: #cbd5e1;
 }

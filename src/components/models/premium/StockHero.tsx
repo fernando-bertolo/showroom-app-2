@@ -14,7 +14,12 @@ export function PremiumStockHero({ total }: StockHeroProps) {
         <h1 className="font-display text-4xl leading-tight font-semibold sm:text-5xl">
           Nossos veículos
         </h1>
-        {total != null && (
+        {total === 0 && (
+          <p className="text-base text-muted-foreground">
+            O estoque está sendo atualizado. Volte em breve ou fale com a loja.
+          </p>
+        )}
+        {total != null && total > 0 && (
           <p className="text-base text-muted-foreground">
             <span className="num text-foreground">{formatNumber(total)}</span>{" "}
             {total === 1 ? "veículo disponível" : "veículos disponíveis"} na loja.

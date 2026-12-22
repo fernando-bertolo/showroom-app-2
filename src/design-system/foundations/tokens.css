@@ -18,6 +18,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -104,6 +105,8 @@
   --popover-foreground: oklch(0.18 0.02 260);
 
   --primary: oklch(0.48 0.18 255); /* azul automotivo */
+  /* Destaque usado como texto; o modelo escurece quando a cor pura não tem contraste. */
+  --primary-ink: var(--primary);
   --primary-foreground: oklch(0.98 0.01 260);
 
   --secondary: oklch(0.94 0.01 260);

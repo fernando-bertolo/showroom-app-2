@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { Heart, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { telHref } from "@/lib/format";
+import { siteNav } from "@/lib/siteNav";
 import { cn } from "@/lib/utils";
 import { useContact } from "@/stores/contact";
 import { useFavorites } from "@/stores/favorites";
@@ -15,14 +16,6 @@ import { useFavorites } from "@/stores/favorites";
 import { ClaroLogo } from "./Logo";
 
 import type { ChromeProps } from "../types";
-
-const NAV = [
-  { to: "/", label: "Início", exact: true },
-  { to: "/estoque", label: "Estoque", exact: false },
-  { to: "/financiamento", label: "Financiamento", exact: false },
-  { to: "/vender", label: "Venda seu carro", exact: false },
-  { to: "/onde-estamos", label: "Onde estamos", exact: false },
-] as const;
 
 const FOCUS = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
@@ -32,6 +25,7 @@ export function ClaroHeader({ storefront }: ChromeProps) {
   const { openContact } = useContact();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const { phone } = storefront;
+  const nav = siteNav(storefront.differentials);
 
   // Fecha o menu mobile ao navegar para outra página.
   React.useEffect(() => {
@@ -62,7 +56,7 @@ export function ClaroHeader({ storefront }: ChromeProps) {
         </Link>
 
         <nav aria-label="Principal" className="hidden items-center gap-6 lg:ml-4 lg:flex">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.to}
               href={item.to}
@@ -126,7 +120,7 @@ export function ClaroHeader({ storefront }: ChromeProps) {
       {menuOpen && (
         <nav aria-label="Menu" className="border-t border-border bg-background lg:hidden">
           <div className="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.to}
                 href={item.to}

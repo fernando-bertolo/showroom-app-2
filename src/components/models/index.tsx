@@ -13,7 +13,12 @@ import type { ShowroomTemplate } from "@/types/vehicle";
 
 const padrao: ModelParts = {
   Header: ({ storefront }) => (
-    <Header tradeName={storefront.tradeName} logoUrl={storefront.logoUrl} phone={storefront.phone} />
+    <Header
+      tradeName={storefront.tradeName}
+      logoUrl={storefront.logoUrl}
+      phone={storefront.phone}
+      differentials={storefront.differentials}
+    />
   ),
   Footer: ({ storefront }) => <Footer storefront={storefront} />,
   Home: (props) => <HomePadrao {...props} />,

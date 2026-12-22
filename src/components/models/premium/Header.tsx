@@ -9,6 +9,7 @@ import { Heart, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { telHref } from "@/lib/format";
 import { placeLabel, storefrontPlace } from "@/lib/seo";
+import { siteNav } from "@/lib/siteNav";
 import { cn } from "@/lib/utils";
 import { useContact } from "@/stores/contact";
 import { useFavorites } from "@/stores/favorites";
@@ -18,16 +19,9 @@ import { BUTTON_GOLD_OUTLINE, CONTAINER } from "./styles";
 
 import type { ChromeProps } from "../types";
 
-const NAV = [
-  { to: "/", label: "Início", exact: true },
-  { to: "/estoque", label: "Estoque", exact: false },
-  { to: "/financiamento", label: "Financiamento", exact: false },
-  { to: "/vender", label: "Venda seu carro", exact: false },
-  { to: "/onde-estamos", label: "Onde estamos", exact: false },
-] as const;
-
 export function PremiumHeader({ storefront }: ChromeProps) {
   const { tradeName, logoUrl, phone } = storefront;
+  const nav = siteNav(storefront.differentials);
   const place = placeLabel(storefrontPlace(storefront));
   const pathname = usePathname();
   const { count } = useFavorites();
@@ -63,7 +57,7 @@ export function PremiumHeader({ storefront }: ChromeProps) {
         </Link>
 
         <nav aria-label="Principal" className="mx-auto hidden items-center gap-6 xl:flex">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.to}
               href={item.to}
@@ -117,7 +111,7 @@ export function PremiumHeader({ storefront }: ChromeProps) {
       {menuOpen && (
         <nav aria-label="Menu" className="border-t border-border bg-background xl:hidden">
           <div className={cn(CONTAINER, "space-y-1 py-3")}>
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.to}
                 href={item.to}

@@ -80,7 +80,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
         website: values.website ?? "",
       });
       closeContact();
-      notify(`Mensagem enviada — protocolo #${result.protocol}. Vamos te chamar em instantes.`);
+      notify(`Mensagem enviada — protocolo #${result.protocol}. A loja entra em contato com você.`);
     } catch {
       setSubmitError("Não foi possível enviar agora. Tente novamente em instantes.");
     }
@@ -153,7 +153,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
           {(whatsapp || phone) && (
             <div>
               <p className="mb-2 text-xs text-muted-foreground">
-                Resposta direta no canal de sua preferência:
+                Fale direto no canal de sua preferência:
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {whatsapp && (
@@ -171,7 +171,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">WhatsApp</span>
                       <span className="block text-xs text-muted-foreground">
-                        Resposta em minutos
+                        Conversar agora
                       </span>
                     </span>
                   </a>

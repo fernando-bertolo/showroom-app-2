@@ -9,6 +9,7 @@ import { Heart, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { telHref } from "@/lib/format";
 import { storefrontAddressText } from "@/lib/seo";
+import { siteNav } from "@/lib/siteNav";
 import { cn } from "@/lib/utils";
 import { useContact } from "@/stores/contact";
 import { useFavorites } from "@/stores/favorites";
@@ -17,17 +18,10 @@ import { StoreName } from "./brand";
 
 import type { ChromeProps } from "../types";
 
-const NAV = [
-  { to: "/", label: "Início", exact: true },
-  { to: "/estoque", label: "Estoque", exact: false },
-  { to: "/financiamento", label: "Financiamento", exact: false },
-  { to: "/vender", label: "Venda seu carro", exact: false },
-  { to: "/onde-estamos", label: "Onde estamos", exact: false },
-] as const;
-
 /** Cabeçalho do Impacto: faixa preta com endereço/horário/telefone e a barra com logo, menu e CTA. */
 export function HeaderImpacto({ storefront }: ChromeProps) {
   const { tradeName, logoUrl, phone, businessHours } = storefront;
+  const nav = siteNav(storefront.differentials);
   const pathname = usePathname();
   const { count } = useFavorites();
   const { openContact } = useContact();
@@ -78,7 +72,7 @@ export function HeaderImpacto({ storefront }: ChromeProps) {
           </Link>
 
           <nav aria-label="Principal" className="hidden items-center gap-6 xl:flex">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.to}
                 href={item.to}
@@ -132,7 +126,7 @@ export function HeaderImpacto({ storefront }: ChromeProps) {
         {menuOpen && (
           <nav aria-label="Menu" className="border-t border-border bg-background xl:hidden">
             <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-              {NAV.map((item) => (
+              {nav.map((item) => (
                 <Link
                   key={item.to}
                   href={item.to}

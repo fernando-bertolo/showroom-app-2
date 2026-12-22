@@ -56,7 +56,7 @@ function StepIndicator({ step }: { step: number }) {
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
                 done && "border-primary bg-primary text-primary-foreground",
-                current && "border-primary text-primary",
+                current && "border-primary text-primary-ink",
                 !done && !current && "border-border text-muted-foreground",
               )}
             >
@@ -113,7 +113,7 @@ function PillRadio({
               onClick={() => onChange(o.value)}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                on ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-accent",
+                on ? "border-primary bg-primary/10 text-primary-ink" : "border-border hover:bg-accent",
               )}
             >
               {on && <Check className="size-3.5" />}
