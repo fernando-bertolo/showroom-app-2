@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+
+import { leadFormSchema } from "./contact";
+import { financingFormSchema } from "./financing";
+import { sellFormSchema } from "./sell";
+
+const lead = { name: "Ana", phone: "(11) 98888-7777", message: "Olá" };
+const financing = {
+  veiculoPublicId: "carro-1",
+  entrada: "10.000",
+  parcelas: "48",
+  nome: "Ana Souza",
+  cpf: "529.982.247-25",
+  nascimento: "1990-05-10",
+  celular: "(11) 98888-7777",
+  rendaMensal: "5.000",
+};
+const sell = {
+  marca: "Honda",
+  modelo: "Civic",
+  ano: "2020",
+  versao: "EXL",
+  km: "35000",
+  cambio: "CVT",
+  estado: "bom",
+  unicoDono: "sim",
+  docOk: "sim",
+  nome: "Ana",
+  telefone: "11988887777",
+  cidade: "Santos",
+};
+
+type Parsed = { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } };
+
+/** Mensagem do campo, ou undefined quando ele é aceito. */
+function messageFor(result: Parsed, field: string): string | undefined {
+  return result.error?.issues.find((issue) => issue.path[0] === field)?.message;
+}
+
+describe("limites dos formulários iguais aos da API", () => {
+  it("aceita os pedidos comuns", () => {
+    expect(leadFormSchema.safeParse(lead).success).toBe(true);
+    expect(financingFormSchema.safeParse(financing).success).toBe(true);
+    expect(sellFormSchema.safeParse(sell).success).toBe(true);
+  });
+
+  it.each([
+    ["name", "x".repeat(121), "Use até 120 caracteres"],
+    ["message", "x".repeat(2001), "Use até 2.000 caracteres"],
+  ])("interesse: %s acima do limite", (field, value, message) => {
+    expect(messageFor(leadFormSchema.safeParse({ ...lead, [field]: value }), field)).toBe(message);
+  });
+
+  it.each([
+    ["parcelas", "121", "Informe de 1 a 120 parcelas"],
+    ["parcelas", "0", "Informe de 1 a 120 parcelas"],
+    ["entrada", "99.999.999.999", "Valor alto demais"],
+    ["rendaMensal", "99.999.999.999", "Valor alto demais"],
+    ["nome", "x".repeat(121), "Use até 120 caracteres"],
+    ["cargoFuncao", "x".repeat(121), "Use até 120 caracteres"],
+  ])("financiamento: %s = %s", (field, value, message) => {
+    const result = financingFormSchema.safeParse({ ...financing, [field]: value });
+    expect(messageFor(result, field)).toBe(message);
+  });
+
+  it("financiamento: aceita 1 e 120 parcelas", () => {
+    for (const parcelas of ["1", "120"]) {
+      expect(financingFormSchema.safeParse({ ...financing, parcelas }).success).toBe(true);
+    }
+  });
+
+  it.each([
+    ["ano", "1899", "Ano inválido, ex: 2022"],
+    ["ano", "2101", "Ano inválido, ex: 2022"],
+    ["km", "9999999999", "Quilometragem alta demais"],
+    ["precoDesejado", "99999999999", "Valor alto demais"],
+    ["marca", "x".repeat(81), "Use até 80 caracteres"],
+    ["modelo", "x".repeat(121), "Use até 120 caracteres"],
+    ["versao", "x".repeat(121), "Use até 120 caracteres"],
+    ["nome", "x".repeat(121), "Use até 120 caracteres"],
+    ["cidade", "x".repeat(121), "Use até 120 caracteres"],
+  ])("venda: %s = %s", (field, value, message) => {
+    expect(messageFor(sellFormSchema.safeParse({ ...sell, [field]: value }), field)).toBe(message);
+  });
+});

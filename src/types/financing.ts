@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MAX_INSTALLMENTS, moneyText, shortText } from "./limits";
+
 const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
 const cpfRegex = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
 
@@ -10,15 +12,19 @@ export const financingFormSchema = z.object({
   veiculoPublicId: z.string().trim().min(1, "Selecione o veículo de interesse"),
   veiculoNome: opt(),
   veiculoValor: opt(),
-  entrada: z.string().trim().min(1, "Informe o valor de entrada"),
+  entrada: moneyText().min(1, "Informe o valor de entrada"),
   parcelas: z
     .string()
     .trim()
     .min(1, "Informe o nº de parcelas")
-    .regex(/^\d{1,3}$/, "Nº de parcelas inválido"),
+    .regex(/^\d{1,3}$/, "Nº de parcelas inválido")
+    .refine(
+      (v) => Number(v) >= 1 && Number(v) <= MAX_INSTALLMENTS,
+      `Informe de 1 a ${MAX_INSTALLMENTS} parcelas`,
+    ),
 
   // Passo 2 — Dados Pessoais
-  nome: z.string().trim().min(2, "Informe seu nome completo"),
+  nome: shortText().min(2, "Informe seu nome completo"),
   cpf: z
     .string()
     .trim()
@@ -66,8 +72,8 @@ export const financingFormSchema = z.object({
   empresa: opt(),
   cnpjEmpresaPropria: opt(),
   dataAdmissao: opt(),
-  rendaMensal: z.string().trim().min(1, "Informe sua renda mensal"),
-  cargoFuncao: opt(),
+  rendaMensal: moneyText().min(1, "Informe sua renda mensal"),
+  cargoFuncao: shortText().optional(),
   endComercial: opt(),
   bairroComercial: opt(),
   cidadeComercial: opt(),
@@ -96,7 +102,7 @@ export type FinancingFormValues = z.infer<typeof financingFormSchema>;
 export const FINANCING_STEP_FIELDS: (keyof FinancingFormValues)[][] = [
   ["veiculoPublicId", "entrada", "parcelas"],
   ["nome", "cpf", "nascimento", "celular", "email"],
-  ["rendaMensal"],
+  ["rendaMensal", "cargoFuncao"],
   [],
 ];
 

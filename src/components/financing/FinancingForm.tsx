@@ -10,6 +10,7 @@ import { Check, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Controller, useForm, type Path } from "react-hook-form";
 
 import { Field } from "@/components/form/Field";
+import { keepFieldFocus, useRevalidateOnChange } from "@/components/form/stepForm";
 import { IconBadge } from "@/design-system/patterns/IconBadge";
 import { Button } from "@/design-system/primitives/button";
 import { Card } from "@/design-system/primitives/card";
@@ -36,6 +37,7 @@ import {
   type FinancingFormValues,
   type FinancingRequestPayload,
 } from "@/types/financing";
+import { MAX_VEHICLE_NAME } from "@/types/limits";
 
 import type { VehicleSummary } from "@/types/vehicle";
 
@@ -344,7 +346,7 @@ function toPayload(v: FinancingFormValues): FinancingRequestPayload {
     occupation: v.cargoFuncao || undefined,
     monthlyIncome: digits(v.rendaMensal),
     vehiclePublicId: v.veiculoPublicId || undefined,
-    vehicleName: v.veiculoNome || undefined,
+    vehicleName: v.veiculoNome?.slice(0, MAX_VEHICLE_NAME) || undefined,
     vehiclePrice: digits(v.veiculoValor),
     downPayment: digits(v.entrada),
     installments: v.parcelas ? Number(v.parcelas) : undefined,
@@ -400,6 +402,7 @@ export function FinancingForm({
     getValues,
     formState: { errors, isSubmitting },
   } = form;
+  useRevalidateOnChange(form);
 
   const selectedVehicleId = watch("veiculoPublicId");
   const selectedVehicle = vehicles.find((v) => v.publicId === selectedVehicleId);
@@ -730,14 +733,14 @@ export function FinancingForm({
       </Card>
 
       <div className="mt-5 flex items-center justify-between">
-        <Button variant="ghost" onClick={prev}>
+        <Button variant="ghost" onMouseDown={keepFieldFocus} onClick={prev}>
           <ChevronLeft />
           {step === 1 ? "Cancelar" : "Voltar"}
         </Button>
         <span className="num text-xs text-muted-foreground">
           Passo {step} de {TOTAL}
         </span>
-        <Button onClick={next} disabled={isSubmitting}>
+        <Button onMouseDown={keepFieldFocus} onClick={next} disabled={isSubmitting}>
           {step === TOTAL ? (isSubmitting ? "Enviando..." : "Enviar solicitação") : "Continuar"}
           {step !== TOTAL && <ChevronRight />}
         </Button>
