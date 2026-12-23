@@ -54,3 +54,19 @@ export function waHref(whatsapp: string, text?: string): string {
   const query = text ? `?text=${encodeURIComponent(text)}` : "";
   return `https://wa.me/${number}${query}`;
 }
+
+/**
+ * Link externo salvo pela loja (Instagram, Facebook): sem esquema ganha
+ * `https://`; esquema que não seja http(s) ou URL inválida vira null.
+ */
+export function externalUrl(url: string | null | undefined): string | null {
+  const raw = url?.trim();
+  if (!raw) return null;
+  const withScheme = /^[a-z][a-z\d+.-]*:/i.test(raw) ? raw : `https://${raw.replace(/^\/+/, "")}`;
+  try {
+    const parsed = new URL(withScheme);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}

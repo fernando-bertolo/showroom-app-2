@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ContactDrawer } from "@/components/contact/ContactDrawer";
+import { modelParts } from "@/components/models";
 import { PreviewLinks } from "@/components/layout/PreviewLinks";
 import { Tracker } from "@/components/tracking/Tracker";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getActiveTemplate, getPreviewTemplate, getSlug, getStorefront } from "@/lib/api";
 import { dealerJsonLd, placeLabel, storefrontPlace } from "@/lib/seo";
@@ -49,6 +48,7 @@ export default async function SiteLayout({
   if (!storefront) notFound();
 
   const template = await getActiveTemplate(storefront);
+  const { Header, Footer } = modelParts(template);
   const preview = await getPreviewTemplate();
   const skinCss = buildSkinCss(
     storefront.primaryColor,
@@ -62,11 +62,7 @@ export default async function SiteLayout({
       <div className="flex min-h-screen flex-col">
         {skinCss && <style dangerouslySetInnerHTML={{ __html: skinCss }} />}
         <JsonLd data={dealerJsonLd(storefront, origin)} />
-        <Header
-          tradeName={storefront.tradeName}
-          logoUrl={storefront.logoUrl}
-          phone={storefront.phone}
-        />
+        <Header storefront={storefront} />
         {/* Antes dos filhos: o init da sessão não pode vir depois do VEHICLE_VIEW da ficha. */}
         <Tracker />
         <div className="flex-1">{children}</div>

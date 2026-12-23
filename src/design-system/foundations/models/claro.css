@@ -1,0 +1,49 @@
+/* Tema do modelo claro: só vale com <html data-modelo="claro">. */
+html[data-modelo="claro"] {
+  --font-display: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* O design usa Manrope em tudo: vale também para o corpo das páginas compartilhadas. */
+  font-family: var(--font-display);
+
+  --radius: 0.625rem;
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Destaque padrão do modelo; a cor da loja (lib/skin.ts) vence. */
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --ring: #1d4ed8;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+
+  --sidebar: #f1f5f9;
+  --sidebar-foreground: #0f172a;
+  --sidebar-accent: #e2e8f0;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: var(--ring);
+
+  /* Só deste modelo: botão de contato (verde) e rodapé escuro. */
+  --claro-contact: #15803d;
+  --claro-contact-hover: #166534;
+  --claro-footer: #0f172a;
+  --claro-footer-foreground: #cbd5e1;
+}

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 
 import { SearchX } from "lucide-react";
 
+import { modelParts } from "@/components/models";
 import { FilterPanel, type EstoqueFilters } from "@/components/vehicle/FilterPanel";
-import { Hero } from "@/components/vehicle/Hero";
 import { Pagination } from "@/components/vehicle/Pagination";
 import { SortSelect } from "@/components/vehicle/SortSelect";
 import { VehicleCard } from "@/components/vehicle/VehicleCard";
 import { EmptyState } from "@/design-system/patterns/EmptyState";
 import { ErrorState } from "@/design-system/patterns/ErrorState";
 import {
+  getActiveTemplate,
   getSlug,
   getStorefront,
   getVehicleFacets,
@@ -105,6 +106,7 @@ export default async function EstoquePage({
   };
 
   const slug = await getSlug();
+  const { StockHero } = modelParts(await getActiveTemplate(await getStorefront(slug)));
   const [data, unfiltered, facets] = await Promise.all([
     getVehicles(slug, query),
     getVehicles(slug, { size: 1, page: 0 }),
@@ -122,7 +124,7 @@ export default async function EstoquePage({
 
   return (
     <>
-      <Hero total={total} />
+      <StockHero total={total} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">

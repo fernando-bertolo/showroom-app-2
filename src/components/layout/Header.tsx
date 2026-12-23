@@ -9,25 +9,22 @@ import { Heart, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { Button } from "@/design-system/primitives/button";
 import { telHref } from "@/lib/format";
+import { siteNav } from "@/lib/siteNav";
 import { cn } from "@/lib/utils";
 import { useContact } from "@/stores/contact";
 import { useFavorites } from "@/stores/favorites";
 
-const NAV = [
-  { to: "/", label: "Início", exact: true },
-  { to: "/estoque", label: "Estoque", exact: false },
-  { to: "/financiamento", label: "Financiamento", exact: false },
-  { to: "/vender", label: "Venda seu carro", exact: false },
-  { to: "/onde-estamos", label: "Onde estamos", exact: false },
-] as const;
+import type { ShowroomDifferential } from "@/types/vehicle";
 
 interface HeaderProps {
   tradeName: string;
   logoUrl: string | null;
   phone: string | null;
+  differentials?: ShowroomDifferential[] | null;
 }
 
-export function Header({ tradeName, logoUrl, phone }: HeaderProps) {
+export function Header({ tradeName, logoUrl, phone, differentials }: HeaderProps) {
+  const nav = siteNav(differentials);
   const pathname = usePathname();
   const { count } = useFavorites();
   const { openContact } = useContact();
@@ -68,7 +65,7 @@ export function Header({ tradeName, logoUrl, phone }: HeaderProps) {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.to}
               href={item.to}
@@ -118,7 +115,7 @@ export function Header({ tradeName, logoUrl, phone }: HeaderProps) {
       {menuOpen && (
         <nav className="border-t border-border bg-background md:hidden">
           <div className="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.to}
                 href={item.to}

@@ -1,15 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { nonNegativeNumber, positiveNumber } from "@/lib/requestNumbers";
 import { resolveSlug } from "@/lib/tenant";
 
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:8080/api/v1";
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
-}
-
-function optionalNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /** Proxy same-origin para POST /showroom/{slug}/sell-offers (zero CORS). */
@@ -47,9 +44,9 @@ export async function POST(request: NextRequest) {
     brand,
     model,
     version: optionalString(body.version),
-    modelYear: optionalNumber(body.modelYear),
-    mileage: optionalNumber(body.mileage),
-    askingPrice: optionalNumber(body.askingPrice),
+    modelYear: positiveNumber(body.modelYear),
+    mileage: nonNegativeNumber(body.mileage),
+    askingPrice: positiveNumber(body.askingPrice),
     notes: optionalString(body.notes),
     website: typeof body.website === "string" ? body.website : "",
   };

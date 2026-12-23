@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Telefone BR: aceita formatos com DDD, espaços, traços e parênteses. */
-const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
+import { messageText, shortText } from "./limits";
+import { phoneText } from "./phone";
 
 /**
  * Form de lead (POST /showroom/{slug}/leads). A API exige name e
@@ -9,16 +9,12 @@ const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
  * `website` é honeypot — campo oculto que humano não preenche.
  */
 export const leadFormSchema = z.object({
-  name: z.string().trim().min(2, "Informe seu nome"),
-  phone: z
-    .string()
-    .trim()
-    .min(1, "Informe seu telefone")
-    .regex(phoneRegex, "Telefone inválido, ex: (11) 99999-9999"),
+  name: shortText().min(2, "Informe seu nome"),
+  phone: phoneText(),
   email: z
     .union([z.string().trim().email("E-mail inválido"), z.literal("")])
     .optional(),
-  message: z.string().trim().min(1, "Escreva uma mensagem"),
+  message: messageText().min(1, "Escreva uma mensagem"),
   website: z.string().optional(),
 });
 

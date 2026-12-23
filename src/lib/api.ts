@@ -2,7 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 
-import { titleCase } from "@/lib/format";
+import { externalUrl, titleCase } from "@/lib/format";
 import { PREVIEW_TEMPLATE_HEADER, parseTemplateParam, resolveTemplate } from "@/lib/template";
 import { defaultSlug } from "@/lib/tenant";
 
@@ -46,7 +46,14 @@ async function fetchJson<T>(path: string): Promise<T | null> {
 
 /** Configuração pública da vitrine. null = inexistente/inativa/indisponível. */
 export async function getStorefront(slug: string): Promise<Storefront | null> {
-  return fetchJson<Storefront>(`/showroom/${encodeURIComponent(slug)}`);
+  const storefront = await fetchJson<Storefront>(`/showroom/${encodeURIComponent(slug)}`);
+  if (!storefront) return null;
+  // A API guarda o texto como a loja digitou ("instagram.com/loja"): sem isto o link vira relativo.
+  return {
+    ...storefront,
+    instagramUrl: externalUrl(storefront.instagramUrl),
+    facebookUrl: externalUrl(storefront.facebookUrl),
+  };
 }
 
 /** Modelo de prévia pedido na URL (?modelo= válido, via middleware), ou null. */
@@ -105,6 +112,24 @@ export async function getVehicles(
     `/showroom/${encodeURIComponent(slug)}/vehicles${qs ? `?${qs}` : ""}`,
   );
   return data ? { ...data, content: data.content.map(normalizeNames) } : null;
+}
+
+/** Tamanho máximo de página da API pública. */
+const MAX_PAGE_SIZE = 60;
+/** Teto de segurança: 50 páginas = 3.000 veículos. */
+const MAX_PAGES = 50;
+
+/** Estoque público inteiro, juntando as páginas. Página que falhar fica de fora. */
+export async function getAllVehicles(slug: string, sort: VehicleSort): Promise<VehicleSummary[]> {
+  const first = await getVehicles(slug, { size: MAX_PAGE_SIZE, page: 0, sort });
+  if (!first) return [];
+  const pages = Math.min(first.metadata.totalPages, MAX_PAGES);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+      getVehicles(slug, { size: MAX_PAGE_SIZE, page: i + 1, sort }),
+    ),
+  );
+  return [first, ...rest].flatMap((list) => list?.content ?? []);
 }
 
 /** Marcas/modelos/anos distintos do estoque — opções dos selects de filtro. */

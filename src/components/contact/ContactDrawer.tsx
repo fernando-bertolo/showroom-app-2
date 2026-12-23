@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 
 import { postLead } from "@/components/contact/LeadForm";
 import { Field } from "@/components/form/Field";
+import { singleFlight } from "@/components/form/singleFlight";
 import { VehiclePhoto } from "@/components/vehicle/VehiclePhoto";
 import { Button } from "@/design-system/primitives/button";
 import { Input } from "@/design-system/primitives/input";
@@ -26,6 +27,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
   const { open, vehicle, closeContact } = useContact();
   const { notify } = useToast();
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [once] = React.useState(singleFlight);
 
   const defaultMessage = vehicle ? `Olá! Tenho interesse no ${vehicle.name}.` : "";
 
@@ -65,7 +67,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
 
   if (!open) return null;
 
-  const onSubmit = handleSubmit(async (values) => {
+  const send = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
       const result = await postLead({
@@ -78,11 +80,15 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
         website: values.website ?? "",
       });
       closeContact();
-      notify(`Mensagem enviada — protocolo #${result.protocol}. Vamos te chamar em instantes.`);
+      notify(`Mensagem enviada — protocolo #${result.protocol}. A loja entra em contato com você.`);
     } catch {
       setSubmitError("Não foi possível enviar agora. Tente novamente em instantes.");
     }
   });
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void once(() => send(event));
+  };
 
   return (
     <div className="fixed inset-0 z-50">
@@ -147,7 +153,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
           {(whatsapp || phone) && (
             <div>
               <p className="mb-2 text-xs text-muted-foreground">
-                Resposta direta no canal de sua preferência:
+                Fale direto no canal de sua preferência:
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {whatsapp && (
@@ -165,7 +171,7 @@ export function ContactDrawer({ whatsapp, phone }: ContactDrawerProps) {
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">WhatsApp</span>
                       <span className="block text-xs text-muted-foreground">
-                        Resposta em minutos
+                        Conversar agora
                       </span>
                     </span>
                   </a>

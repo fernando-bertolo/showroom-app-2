@@ -10,6 +10,8 @@ import { Check, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Controller, useForm, type Path } from "react-hook-form";
 
 import { Field } from "@/components/form/Field";
+import { keepFieldFocus, useRevalidateOnChange } from "@/components/form/stepForm";
+import { singleFlight } from "@/components/form/singleFlight";
 import { IconBadge } from "@/design-system/patterns/IconBadge";
 import { Button } from "@/design-system/primitives/button";
 import { Card } from "@/design-system/primitives/card";
@@ -36,6 +38,7 @@ import {
   type FinancingFormValues,
   type FinancingRequestPayload,
 } from "@/types/financing";
+import { MAX_VEHICLE_NAME } from "@/types/limits";
 
 import type { VehicleSummary } from "@/types/vehicle";
 
@@ -232,7 +235,7 @@ function StepIndicator({ step }: { step: number }) {
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
                   done && "border-primary bg-primary text-primary-foreground",
-                  current && "border-primary text-primary",
+                  current && "border-primary text-primary-ink",
                   !done && !current && "border-border text-muted-foreground",
                 )}
               >
@@ -259,10 +262,10 @@ function StepIndicator({ step }: { step: number }) {
   );
 }
 
+/** Valor digitado com máscara ("10.000"); zero é resposta, em branco não. */
 function digits(value?: string): number | undefined {
-  if (!value) return undefined;
-  const n = Number(value.replace(/\D/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
+  const onlyDigits = value?.replace(/\D/g, "");
+  return onlyDigits ? Number(onlyDigits) : undefined;
 }
 
 /** Remove campos vazios; retorna undefined se a seção ficar vazia. */
@@ -276,7 +279,7 @@ function clean(obj: Record<string, string | undefined>): Record<string, string> 
 }
 
 /** Monta o body do POST /showroom/{slug}/financing-requests a partir do wizard. */
-function toPayload(v: FinancingFormValues): FinancingRequestPayload {
+export function toPayload(v: FinancingFormValues): FinancingRequestPayload {
   const details: Record<string, Record<string, string>> = {};
 
   const pessoais = clean({
@@ -344,8 +347,9 @@ function toPayload(v: FinancingFormValues): FinancingRequestPayload {
     occupation: v.cargoFuncao || undefined,
     monthlyIncome: digits(v.rendaMensal),
     vehiclePublicId: v.veiculoPublicId || undefined,
-    vehicleName: v.veiculoNome || undefined,
-    vehiclePrice: digits(v.veiculoValor),
+    vehicleName: v.veiculoNome?.slice(0, MAX_VEHICLE_NAME) || undefined,
+    // Vem do estoque, não do teclado: "59900.5" tem ponto decimal.
+    vehiclePrice: Number(v.veiculoValor) || undefined,
     downPayment: digits(v.entrada),
     installments: v.parcelas ? Number(v.parcelas) : undefined,
     notes: v.observacoes || undefined,
@@ -367,6 +371,7 @@ export function FinancingForm({
   const [step, setStep] = React.useState(1);
   const [protocol, setProtocol] = React.useState<string | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [once] = React.useState(singleFlight);
 
   const initialVehicle = initialVehicleId
     ? vehicles.find((v) => v.publicId === initialVehicleId)
@@ -400,6 +405,7 @@ export function FinancingForm({
     getValues,
     formState: { errors, isSubmitting },
   } = form;
+  useRevalidateOnChange(form);
 
   const selectedVehicleId = watch("veiculoPublicId");
   const selectedVehicle = vehicles.find((v) => v.publicId === selectedVehicleId);
@@ -409,6 +415,8 @@ export function FinancingForm({
     setValue("veiculoPublicId", publicId, { shouldValidate: true });
     setValue("veiculoNome", vehicle?.name ?? "");
     setValue("veiculoValor", vehicle ? String(vehicle.salePrice) : "");
+    // A entrada já digitada pode não caber no preço do novo veículo.
+    if (getValues("entrada")) void trigger("entrada");
   };
 
   const onSubmit = async (values: FinancingFormValues) => {
@@ -437,8 +445,13 @@ export function FinancingForm({
       setStep((s) => s + 1);
       window.scrollTo(0, 0);
     } else {
-      void handleSubmit(onSubmit)();
+      await handleSubmit(onSubmit)();
     }
+  };
+
+  // O segundo clique de um duplo clique cairia no botão do passo seguinte (ou no de enviar).
+  const handleNext = (event: React.MouseEvent) => {
+    if (event.detail <= 1) void once(next);
   };
 
   const prev = () => {
@@ -730,14 +743,14 @@ export function FinancingForm({
       </Card>
 
       <div className="mt-5 flex items-center justify-between">
-        <Button variant="ghost" onClick={prev}>
+        <Button variant="ghost" onMouseDown={keepFieldFocus} onClick={prev}>
           <ChevronLeft />
           {step === 1 ? "Cancelar" : "Voltar"}
         </Button>
         <span className="num text-xs text-muted-foreground">
           Passo {step} de {TOTAL}
         </span>
-        <Button onClick={next} disabled={isSubmitting}>
+        <Button onMouseDown={keepFieldFocus} onClick={handleNext} disabled={isSubmitting}>
           {step === TOTAL ? (isSubmitting ? "Enviando..." : "Enviar solicitação") : "Continuar"}
           {step !== TOTAL && <ChevronRight />}
         </Button>

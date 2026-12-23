@@ -1,37 +1,41 @@
 import { z } from "zod";
 
-const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}[\s-]?\d{4}$/;
-const cpfRegex = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
+import { MAX_INSTALLMENTS, moneyText, shortText } from "./limits";
+import { birthDateText, cpfText } from "./person";
+import { phoneText } from "./phone";
 
 const opt = () => z.string().trim().optional();
 
-export const financingFormSchema = z.object({
+/** Sem preço do veículo não há o que comparar. */
+function isDownPaymentBelowPrice(entrada: string, veiculoValor?: string): boolean {
+  const price = Number(veiculoValor);
+  return !price || Number(entrada.replace(/\D/g, "")) < price;
+}
+
+const financingFields = z.object({
   // Passo 1 — veículo de interesse (selecionado do estoque) + simulação
   veiculoPublicId: z.string().trim().min(1, "Selecione o veículo de interesse"),
   veiculoNome: opt(),
   veiculoValor: opt(),
-  entrada: z.string().trim().min(1, "Informe o valor de entrada"),
+  entrada: moneyText().min(1, "Informe o valor de entrada"),
   parcelas: z
     .string()
     .trim()
     .min(1, "Informe o nº de parcelas")
-    .regex(/^\d{1,3}$/, "Nº de parcelas inválido"),
+    .regex(/^\d{1,3}$/, "Nº de parcelas inválido")
+    .refine(
+      (v) => Number(v) >= 1 && Number(v) <= MAX_INSTALLMENTS,
+      `Informe de 1 a ${MAX_INSTALLMENTS} parcelas`,
+    ),
 
   // Passo 2 — Dados Pessoais
-  nome: z.string().trim().min(2, "Informe seu nome completo"),
-  cpf: z
-    .string()
-    .trim()
-    .min(1, "Informe seu CPF")
-    .regex(cpfRegex, "CPF inválido, ex: 123.456.789-00"),
+  nome: shortText().min(2, "Informe seu nome completo"),
+  cpf: cpfText(),
   rgNumero: opt(),
   rgOrgao: opt(),
   rgUf: opt(),
   rgDataEmissao: opt(),
-  nascimento: z
-    .string()
-    .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
+  nascimento: birthDateText(),
   nacionalidade: opt(),
   naturalidadeCidade: opt(),
   naturalidadeUf: opt(),
@@ -55,19 +59,15 @@ export const financingFormSchema = z.object({
   tipoResidencia: opt(),
   telefoneResidencial: opt(),
   tipoTelefone: opt(),
-  celular: z
-    .string()
-    .trim()
-    .min(1, "Informe seu celular (WhatsApp)")
-    .regex(phoneRegex, "Telefone inválido, ex: (11) 99999-9999"),
+  celular: phoneText("Informe seu celular (WhatsApp)"),
   telefoneRecado: opt(),
 
   // Passo 3 — Dados Profissionais
   empresa: opt(),
   cnpjEmpresaPropria: opt(),
   dataAdmissao: opt(),
-  rendaMensal: z.string().trim().min(1, "Informe sua renda mensal"),
-  cargoFuncao: opt(),
+  rendaMensal: moneyText().min(1, "Informe sua renda mensal"),
+  cargoFuncao: shortText().optional(),
   endComercial: opt(),
   bairroComercial: opt(),
   cidadeComercial: opt(),
@@ -90,13 +90,24 @@ export const financingFormSchema = z.object({
   website: z.string().optional(),
 });
 
+export const financingFormSchema = financingFields.refine(
+  (v) => isDownPaymentBelowPrice(v.entrada, v.veiculoValor),
+  {
+    path: ["entrada"],
+    message: "A entrada precisa ser menor que o valor do veículo",
+    // Sem isto o zod só compara com a ficha inteira válida, e o aviso não sairia no passo 1.
+    when: ({ value }) =>
+      financingFields.pick({ entrada: true, veiculoValor: true }).safeParse(value).success,
+  },
+);
+
 export type FinancingFormValues = z.infer<typeof financingFormSchema>;
 
 /** Campos validados em cada passo (para validação incremental com RHF). */
 export const FINANCING_STEP_FIELDS: (keyof FinancingFormValues)[][] = [
   ["veiculoPublicId", "entrada", "parcelas"],
   ["nome", "cpf", "nascimento", "celular", "email"],
-  ["rendaMensal"],
+  ["rendaMensal", "cargoFuncao"],
   [],
 ];
 

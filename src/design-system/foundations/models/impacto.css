@@ -1,0 +1,50 @@
+/* Tema do modelo impacto: só vale com <html data-modelo="impacto">.
+   Fundo creme, tinta quase preta, destaque vermelho e títulos em Archivo.
+   A cor da loja (skin.ts, `:root[data-modelo]`) substitui o --primary. */
+html[data-modelo="impacto"] {
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+
+  --radius: 0.5rem;
+
+  --background: #fafaf7;
+  --foreground: #111111;
+
+  --card: #ffffff;
+  --card-foreground: #111111;
+
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f0eee8;
+  --secondary-foreground: #111111;
+
+  --muted: #f0eee8;
+  --muted-foreground: #555555;
+
+  --accent: #e9e7e1;
+  --accent-foreground: #111111;
+
+  --border: #e4e2dc;
+  --input: #dcd9d1;
+  --ring: #c8102e;
+
+  --sidebar: #f0eee8;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #e9e7e1;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e4e2dc;
+  --sidebar-ring: var(--ring);
+}
+
+/* Títulos das páginas compartilhadas (estoque, ficha, financiamento...) na fonte do modelo. */
+@layer base {
+  html[data-modelo="impacto"] :where(h1, h2) {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}

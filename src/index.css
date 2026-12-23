@@ -3,6 +3,10 @@
 @import "./design-system/foundations/tokens.css";
 @import "./design-system/foundations/typography.css";
 @import "./design-system/foundations/reset.css";
+@import "./design-system/foundations/models/moderno.css";
+@import "./design-system/foundations/models/premium.css";
+@import "./design-system/foundations/models/claro.css";
+@import "./design-system/foundations/models/impacto.css";
 
 /* The car photo is the imagery; the chrome steps out of the way.
    Smooth, opaque scroll surface. */
@@ -15,4 +19,9 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Fonte de títulos do modelo (`--font-display` vem do tema; sem tema, herda). */
+@utility font-display {
+  font-family: var(--font-display, inherit);
 }
